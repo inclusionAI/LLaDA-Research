@@ -1,0 +1,114 @@
+src/lib/hf-downloads.ts
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 35-44
+  s_5d9dd1f70a2ff0::t_cd7fdfa79746bb 3-32
+  s_5d9dd1f70a2ff0::t_3c9362490d9183 1-2,33-34,45-47
+src/components/ArchiveHeading.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 12-15
+  s_5d9dd1f70a2ff0::t_8d873aef3d3f82 1-11,16
+src/content/models/llada-moe-7b-a1b.mdx
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 3
+  s_5d9dd1f70a2ff0::t_1ef326a222e28d 13-16,24
+src/components/ModelDownloads.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 2-81
+  s_5d9dd1f70a2ff0::t_cdbc9bfab943e4 1,82-83
+src/pages/models/[id].astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 30
+  s_5d9dd1f70a2ff0::t_0591afb434f426 34-43
+tests/site.spec.ts
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 123,125-132,138-141,145-147,153-179,333,404-420,422-427,459-464,487,492,500,505-554,557-558,562,564-566,579-580,583-584,586-587,604-608,613-635,720,730,749
+  s_5d9dd1f70a2ff0::t_cd7fdfa79746bb 556,563,582,592-597,609-610
+  s_5d9dd1f70a2ff0::t_edfcd640922272 7-8,12,58,555,559-561,567-578,581,585,588-591,598-603,611-612,636,638-639,647-648,657,717-719,721-729,731-748
+src/components/ResourceLinks.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 25-27
+src/content/blog/ubtree.mdx
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 13,16,18-39
+src/pages/models/index.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 5,10,14,16-26,35,37-40,45-100
+  s_5d9dd1f70a2ff0::t_40bb866465c69c 2,4
+src/lib/content-schema.ts
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 15
+  s_5d9dd1f70a2ff0::t_39c5e59045ea1a 36-38
+src/pages/index.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 4-5,11,14-47,56,65,89-116,125-126,129-130,133-144,147-159,165-169,177,188-209,212-216
+src/components/DesktopNavigation.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 4-133
+  s_5d9dd1f70a2ff0::t_eb52ac188f34ef 1-3,134-176
+src/content/papers/llada-2-2.mdx
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 11-31
+src/lib/archive.ts
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 19,25-29,37-39,41-42,45,48-61
+src/content/papers/llada-2-1.mdx
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 10-29
+src/lib/live-models.ts
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 1-31
+src/content/papers/llada-moe-v2.mdx
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 10-22
+src/components/UBTreeResults.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 1-107
+src/components/WorldModelDemo.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 1-70
+src/pages/about.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 3-35,38,40-70,76-110,112-122,125-132
+src/content/papers/llada-moe.mdx
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 10-24
+src/data/hf-downloads.json
+  s_5d9dd1f70a2ff0::t_cd7fdfa79746bb 3-21
+  s_5d9dd1f70a2ff0::t_2b37c076dd50e4 1-2,22-23
+src/lib/model-ranking.ts
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 1-19
+src/content/blog/code-world-model-2.mdx
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 16,18-34
+  s_5d9dd1f70a2ff0::t_f71b4e3bab4a1e 13
+src/components/RelatedContent.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 67-71
+tests/archive.test.ts
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 40-46
+src/components/CitationCopy.astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 10-27,33-41,44-49,52-55,63-65,67,70-71,74-76,79-82,84-87,89-91,94-97,104,106,108,111,114-118,122,124
+src/content/models/code-world-model-2.mdx
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 3
+  s_5d9dd1f70a2ff0::t_5060514e6c1ae8 1-2,4-23
+src/content/papers/llada-2-0.mdx
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 10-25
+src/content/papers/llada-2-0-uni.mdx
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 10-22
+src/styles/archive.css
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 7-24,32
+  s_5d9dd1f70a2ff0::t_29f3c3bd219eb8 3,6,25-31,33-38
+src/pages/blog/[id].astro
+  s_5d9dd1f70a2ff0::t_359977a0db60bb 5,7-8,18-19,32-76
+src/components/ContentCard.astro
+  s_5d9dd1f70a2ff0::t_a5e9368e00d4c6 34,36,59,79-82
+src/content/models/llada-2-0-uni.mdx
+  s_5d9dd1f70a2ff0::t_7e712344c3c017 12-14
+src/content/models/llada-2-0.mdx
+  s_5d9dd1f70a2ff0::t_97488660576f33 13-19
+src/content/models/llada-2-1.mdx
+  s_5d9dd1f70a2ff0::t_f56e1db160a312 13-15
+src/content/models/llada-2-2.mdx
+  s_5d9dd1f70a2ff0::t_ab261fe2d2b512 4,13-15,25
+src/content/models/llada-moe-v2.mdx
+  s_5d9dd1f70a2ff0::t_6d61ac4401ad9b 4,11-14,16,22
+tests/content-schema.test.ts
+  s_5d9dd1f70a2ff0::t_b9aacae8fb8132 41-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8f80352c6971fdc05b5bb997ef8632a760ab54d3",
+  "prompts": {},
+  "sessions": {
+    "s_5d9dd1f70a2ff0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27300-f9ed-7bc0-aa46-ee803850448f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "haimu.ll <haimu.ll@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_359977a0db60bb": 21,
+    "t_cd7fdfa79746bb": 18
+  }
+}
