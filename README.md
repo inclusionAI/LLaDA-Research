@@ -79,7 +79,7 @@ Run `npm run check` before committing. A push to `main` runs tests and publishes
 The repository currently targets the project URL:
 
 ```text
-https://ulov888.github.io/ant-llada/
+https://inclusionai.github.io/LLaDA-Research/
 ```
 
 The build reads `GITHUB_REPOSITORY` and automatically changes to `/` when the repository is moved to `ant-llada/ant-llada.github.io`.
@@ -88,16 +88,18 @@ In GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
 
 For a custom domain, configure the domain in Pages settings and set `SITE_URL` and `BASE_PATH=/` in the build environment.
 
-## Opensource repositories by the Team
-- [LLaDA2.X](https://github.com/inclusionAI/LLaDA2.X)
-- [dFactory](https://github.com/inclusionAI/dFactory)
-- [dInfer](https://github.com/inclusionAI/dInfer)
-- [LLaDA2.0-Uni](https://github.com/inclusionAI/LLaDA2.0-Uni)
-- [UBTree](https://github.com/inclusionAI/ubtree)
-- [LLaDA-Image](https://github.com/inclusionAI/LLaDA-Image)
-- [TwinFlow](https://github.com/inclusionAI/TwinFlow)
-- [IDM](https://github.com/inclusionAI/IDM)
-- [LLaDA-UI](https://github.com/inclusionAI/LLaDA-UI)
+## Opensource Repositories by the Team
+|Repo-Name & Links  |Short Description | 
+|:------------------------:|:-----------------:|
+|- [LLaDA2.X](https://github.com/inclusionAI/LLaDA2.X) |main github repo for LLaDA 2.x series |
+|- [dFactory](https://github.com/inclusionAI/dFactory) |training (both pre/post-training) framework for LLaDA series |
+|- [dInfer](https://github.com/inclusionAI/dInfer) |inference framework for LLaDA-MoE v1 & v2 |
+|- [LLaDA2.0-Uni](https://github.com/inclusionAI/LLaDA2.0-Uni) |main github repo for LLaDA 2.0-Uni |
+|- [UBTree](https://github.com/inclusionAI/ubtree) |repo for our dLLM based speculative decoding algorithm UBTree|
+|- [LLaDA-Image](https://github.com/inclusionAI/LLaDA-Image) |main github repo for LLaDA-Image|
+|- [TwinFlow](https://github.com/inclusionAI/TwinFlow) |repo for few-step distillation in LLaDA-Image|
+|- [IDM](https://github.com/inclusionAI/IDM) |repo for few-step distillation in LLaDA-Image|
+|- [LLaDA-UI](https://github.com/inclusionAI/LLaDA-UI) |repo for LLaDA based UI-Agent|
 
 ## Model Collections by the Team
 - [LLaDA-MoE](https://huggingface.co/collections/inclusionAI/llada)
