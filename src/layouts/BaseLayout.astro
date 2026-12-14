@@ -3,6 +3,7 @@ import '@fontsource-variable/inter/wght.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/global.css';
+import DesktopNavigation from '../components/DesktopNavigation.astro';
 import { resolveAssetUrl, withBase } from '../lib/site-config';
 
 interface Props {
@@ -65,12 +66,7 @@ const openGraphImage = image ? new URL(resolveAssetUrl(base, image), Astro.site)
         <a class="brand" href={local()} aria-label="LLaDA home">
           <img class="brand-logo" data-brand-logo src={local('llada-logo-black.svg')} alt="" width="1048" height="336" />
         </a>
-        <nav class="desktop-nav" aria-label="Primary navigation">
-          {sections.map(({ label, path }) => (
-            <a href={local(path)} aria-current={current(path)}>{label}</a>
-          ))}
-          <a class="repo-link" href={researchRepository} target="_blank" rel="noreferrer">GitHub <span class="external-arrow">↗</span></a>
-        </nav>
+        <DesktopNavigation sections={sections.map(section => ({ ...section, current: current(section.path) }))} repository={researchRepository} />
         <details class="mobile-nav" data-mobile-nav>
           <summary aria-label="Open navigation"><span aria-hidden="true" class="menu-icon"></span></summary>
           <button class="menu-dismiss" type="button" tabindex="-1" aria-label="Dismiss navigation"></button>

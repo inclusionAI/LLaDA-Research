@@ -1,0 +1,107 @@
+---
+// Instruct models, Table 1 of arXiv:2609.39972v2. Keep the reported averages.
+const tasks = ['GSM8K', 'MATH-500', 'AIME', 'HumanEval', 'MBPP', 'LiveCodeBench', 'MT-Bench', 'Average'];
+const settings = [
+  {
+    label: 'Greedy (T = 0)',
+    four: [8.54, 8.18, 6.92, 7.07, 6.66, 6.37, 4.39, 6.88],
+    eight: [8.65, 8.46, 7.05, 7.12, 6.64, 6.43, 4.25, 6.94],
+  },
+  {
+    label: 'Sampling (T = 1)',
+    four: [7.95, 7.13, 5.10, 6.42, 6.15, 5.27, 4.02, 6.00],
+    eight: [7.97, 6.99, 4.99, 6.17, 5.92, 5.10, 3.77, 5.84],
+  },
+];
+---
+
+<figure class="benchmarks">
+  <fieldset>
+    <legend class="visually-hidden">Decoding method</legend>
+    {settings.map(({ label }, i) => (
+      <label>
+        <input type="radio" name="decoding" value={i} checked={i === 0} />
+        <span>{label}</span>
+      </label>
+    ))}
+  </fieldset>
+  {settings.map(({ label, four, eight }) => (
+    <table>
+      <caption class="visually-hidden">UBTree decoding speedup with {label}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Benchmark</th>
+          <th scope="col">Qwen3-4B</th>
+          <th scope="col">Qwen3-8B</th>
+        </tr>
+      </thead>
+      <tbody>
+        {tasks.map((task, i) => (
+          <tr>
+            <th scope="row">{task}</th>
+            {[four[i], eight[i]].map(value => (
+              <td>
+                <div class="result">
+                  <span class="scale" aria-hidden="true"><span style={{width: `${value / 9 * 100}%`}}></span></span>
+                  <span>{value.toFixed(2)}×</span>
+                </div>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ))}
+  <figcaption>
+    Speedup over each model decoding on its own, with thinking disabled. Both models ran on
+    one NVIDIA Hopper GPU with a batch size of one and a 64-node draft tree.{' '}
+    <a href="https://arxiv.org/html/2609.39972v2#S4.T1">See Table 1</a>
+  </figcaption>
+</figure>
+
+<style>
+  .benchmarks { font-size: var(--text-small); line-height: 1.4; font-variant-numeric: tabular-nums; }
+  fieldset {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0 0 .8rem;
+    padding: .2rem;
+    border: 0;
+    background: var(--surface);
+    border-radius: 2rem;
+  }
+  label { position: relative; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  label span {
+    display: grid;
+    place-items: center;
+    min-height: var(--control-size);
+    padding-inline: clamp(.625rem, 2vw, 1rem);
+    border-radius: 2rem;
+    color: var(--muted);
+  }
+  input:checked + span { color: var(--ink); background: var(--paper); box-shadow: 0 1px 5px rgb(18 23 40 / .12); }
+  input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  fieldset:has([value="0"]:checked) ~ table:last-of-type,
+  fieldset:has([value="1"]:checked) ~ table:first-of-type { display: none; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding-block: .72rem; padding-inline: 0; border-bottom: 1px solid var(--line); }
+  th { font-weight: 500; }
+  thead th { color: var(--muted); }
+  tr > :first-child { width: 23%; }
+  tr > :nth-child(3) { padding-left: clamp(1rem, 4vw, 2.5rem); }
+  tbody tr:last-child > * { font-weight: 630; color: var(--ink); }
+  .result { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
+  .scale { flex: 1; background: var(--surface); }
+  .scale span { display: block; height: .4rem; border-radius: .2rem; background: var(--ink-soft); }
+  td:last-child .scale span { background: var(--accent); }
+  @media (max-width: 540px) {
+    .benchmarks { font-size: var(--text-label); }
+    tr > :first-child { width: 40%; }
+    tr > :nth-child(3) { padding-left: .35rem; }
+    .result { flex-direction: column-reverse; align-items: flex-start; gap: .35rem; }
+    .scale { width: 90%; }
+  }
+</style>

@@ -7,32 +7,52 @@ const { citation } = Astro.props;
 ---
 
 {citation && (
-  <section class="citation" data-citation>
-    <div class="citation-header">
-      <h2>Citation</h2>
-      <button type="button" data-citation-copy data-citation-value={citation}>Copy citation</button>
-    </div>
-    <pre><code>{citation}</code></pre>
-    <p class="copy-status" aria-live="polite" data-copy-status></p>
+  <section class="citation" aria-label="Citation" data-citation>
+    <details>
+      <summary>
+        Cite this work
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="m3 6 5 5 5-5" />
+        </svg>
+      </summary>
+      <pre><code>{citation}</code></pre>
+    </details>
+    <button type="button" data-citation-copy hidden>
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <rect x="7" y="7" width="10" height="11" rx="2" />
+        <path d="M13 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2" />
+      </svg>
+      <span>Copy BibTeX</span>
+    </button>
+    <p class="copy-status" role="status" data-copy-status></p>
   </section>
 )}
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-citation]').forEach((section) => {
-    const button = section.querySelector<HTMLButtonElement>('[data-citation-copy]');
-    const status = section.querySelector<HTMLElement>('[data-copy-status]');
-    button?.addEventListener('click', async () => {
-      const citation = button.dataset.citationValue ?? '';
+    const button = section.querySelector<HTMLButtonElement>('[data-citation-copy]')!;
+    const label = button.querySelector('span')!;
+    const status = section.querySelector<HTMLElement>('[data-copy-status]')!;
+    const details = section.querySelector('details')!;
+    const citation = details.querySelector('code')!.textContent!;
+    let reset: number;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      window.clearTimeout(reset);
       try {
         await navigator.clipboard.writeText(citation);
-        button.textContent = 'Copied';
-        if (status) status.textContent = 'Citation copied to clipboard.';
-        window.setTimeout(() => {
-          button.textContent = 'Copy citation';
-          if (status) status.textContent = '';
+        label.textContent = 'Copied';
+        status.classList.add('visually-hidden');
+        status.textContent = 'BibTeX copied to clipboard.';
+        reset = window.setTimeout(() => {
+          label.textContent = 'Copy BibTeX';
+          status.textContent = '';
         }, 2000);
       } catch {
-        if (status) status.textContent = 'Select the citation text and copy it manually.';
+        details.open = true;
+        label.textContent = 'Copy BibTeX';
+        status.classList.remove('visually-hidden');
+        status.textContent = 'Select the BibTeX and copy it manually.';
       }
     });
   });
@@ -40,57 +60,67 @@ const { citation } = Astro.props;
 
 <style>
   .citation {
-    margin-top: var(--space-4);
-    padding-top: var(--space-2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: .75rem;
     border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
 
-  .citation-header {
+  details, button { grid-area: 1 / 1; }
+  summary, button {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: .5rem;
+    min-height: var(--control-size);
+    cursor: pointer;
   }
 
-  h2 {
-    margin: 0;
+  summary {
+    width: fit-content;
+    max-width: calc(100% - 8rem);
+    list-style: none;
     color: var(--ink);
-    font: 550 var(--text-title-sm)/1.3 var(--font-sans);
-    letter-spacing: -0.025em;
+    font-size: var(--text-body);
+    font-weight: 550;
+    letter-spacing: -.015em;
+    line-height: 1.35;
   }
+  summary::-webkit-details-marker { display: none; }
+  summary svg { transition: transform var(--motion-fast); }
+  details[open] summary svg { transform: rotate(180deg); }
 
   button {
-    min-height: var(--control-size);
-    padding: 0 0.85rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--paper);
+    place-self: start end;
+    padding: 0 .25rem;
+    border: 0;
+    background: transparent;
     color: var(--ink-soft);
-    cursor: pointer;
     font-size: var(--text-small);
     font-weight: 520;
     line-height: var(--leading-label);
   }
 
-  button:hover, button:focus-visible { border-color: var(--accent); color: var(--accent); }
+  :is(summary, button):is(:hover, :focus-visible) { color: var(--accent); }
 
-  pre {
-    overflow-x: auto;
+  .citation pre {
     margin: var(--space-1) 0 0;
-    padding: var(--space-2);
-    border: 1px solid var(--line);
-    border-radius: 0.6rem;
-    background: var(--surface);
+    border-radius: .6rem;
     color: var(--ink-soft);
-    font-size: var(--text-label);
     line-height: var(--leading-small);
+    max-height: 28rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  @media (max-width: 680px) {
+    .citation pre { white-space: pre-line; padding: .75rem; font-size: var(--text-meta); }
   }
 
   .copy-status {
-    margin: var(--space-1) 0 0;
+    margin: 0;
     color: var(--ink);
-    font-size: var(--type-meta);
-    line-height: var(--leading-meta);
+    font-size: var(--text-small);
   }
 </style>

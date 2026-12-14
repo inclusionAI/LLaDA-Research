@@ -1,0 +1,70 @@
+---
+interface Props { poster: string }
+const { poster } = Astro.props;
+const project = 'https://www.inclusion-ai.org/CodeWorldModel/';
+---
+
+<figure class="coast-demo" data-view="both">
+  <div class="views" role="group" aria-label="Video view" hidden>
+    <button type="button" value="input" aria-pressed="false">Engine input</button>
+    <button type="button" value="both" aria-pressed="true">Side by side</button>
+    <button type="button" value="output" aria-pressed="false">Output</button>
+  </div>
+  <video
+    controls playsinline muted preload="metadata" poster={poster}
+    src={`${project}media/showcase-v1/clips/games-coast-getaway.mp4`}
+    aria-label="Coast getaway, engine input and Invoker-Render output"
+    aria-describedby="coast-caption"
+  ></video>
+  <figcaption id="coast-caption">
+    <span role="status" hidden>The clip could not load. </span>
+    In the split view, the engine controls the drive on the left. Invoker-Render adds reflections,
+    shadows and surface detail on the right.{' '}
+    <a href={`${project}#games`}>Watch on the project page</a>
+  </figcaption>
+</figure>
+
+<script>
+  // The official clip stores synchronized 1344 × 768 views in one 2688 × 768 frame.
+  for (const figure of document.querySelectorAll<HTMLElement>('.coast-demo')) {
+    const video = figure.querySelector('video')!;
+    const controls = figure.querySelector<HTMLElement>('.views')!;
+    const buttons = controls.querySelectorAll('button');
+    const showView = (view: string) => {
+      figure.dataset.view = view;
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.value === view)));
+    };
+    if (window.matchMedia('(max-width: 560px)').matches) showView('output');
+    controls.hidden = false;
+    // Once the first frame is available, show the synchronized views on pause too.
+    if (video.readyState >= 2) video.removeAttribute('poster');
+    else video.addEventListener('loadeddata', () => video.removeAttribute('poster'), { once: true });
+    buttons.forEach(button => button.addEventListener('click', () => {
+      showView(button.value);
+      if (video.paused && video.currentTime === 0) video.play().catch(() => {});
+    }));
+    video.addEventListener('error', () => {
+      figure.querySelector<HTMLElement>('[role="status"]')!.hidden = false;
+      controls.hidden = true;
+    });
+  }
+</script>
+
+<style>
+  .views { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(.75rem, 3vw, 1.5rem); margin-bottom: .6rem; }
+  button {
+    padding: 0;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    font-size: clamp(.8125rem, 3.5vw, .875rem);
+    font-weight: 520;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] { border-color: currentColor; color: var(--ink); }
+  button:hover { color: var(--accent); }
+  video { display: block; width: 100%; aspect-ratio: 7 / 2; object-fit: cover; border-radius: .75rem; background: var(--surface); }
+  [data-view="input"] video { aspect-ratio: 7 / 4; object-position: left; }
+  [data-view="output"] video { aspect-ratio: 7 / 4; object-position: right; }
+</style>

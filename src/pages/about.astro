@@ -1,37 +1,134 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/site-config';
+
+const directions = [
+  {
+    title: 'Language',
+    text: 'LLaDA2.2 can revise earlier steps in a solution by inserting, replacing and deleting tokens as it writes.',
+    model: 'llada-2-2',
+  },
+  {
+    title: 'Multimodal',
+    text: 'LLaDA2.0-Uni uses a single model to answer questions about images, create new ones and edit them.',
+    model: 'llada-2-0-uni',
+  },
+  {
+    title: 'World Models',
+    text: 'Code World Model 2.0 renders video from a simulation. The engine controls the camera and how objects move.',
+    model: 'code-world-model-2',
+  },
+];
+
+// Newest GitHub repositories first, in creation order.
+const projects = [
+  { name: 'CodeWorldModel', description: 'Controllable video generation' },
+  { name: 'IDM', description: 'Distillation for LLaDA-Image' },
+  { name: 'UBTree', repo: 'ubtree', description: 'Speculative decoding' },
+  { name: 'LLaDA-UI', description: 'Agents for user interfaces' },
+  { name: 'LLaDA-Image', description: 'Text-to-image generation' },
+  { name: 'LLaDA2.0-Uni', description: 'Image understanding and generation' },
+  { name: 'LLaDA2.X', description: 'Diffusion language models' },
+  { name: 'dFactory', description: 'Pretraining and post-training' },
+  { name: 'TwinFlow', description: 'Few-step image generation' },
+  { name: 'dInfer', description: 'Inference for LLaDA-MoE' },
+];
 ---
 
-<BaseLayout title="About" description="About LLaDA, the diffusion language model research family developed by InclusionAI at Ant Group.">
+<BaseLayout title="About" description="The LLaDA team at InclusionAI studies diffusion models for language, images and video. Explore the research and open-source projects.">
   <div class="about shell">
-    <h1>About LLaDA</h1>
-    <section class="about-copy">
-      <p>The LLaDA2.X series scales diffusion language models and explores faster generation through editing-based approaches. LLaDA2.0-Uni extends the family into multimodal understanding, image generation, and editing.</p>
-      <p>This independent index organizes verified models, papers, code, and checkpoints from research with InclusionAI participation.</p>
-      <nav class="about-links" aria-label="Official LLaDA links">
-        <a class="button button-primary" href="https://github.com/inclusionAI/LLaDA2.X" target="_blank" rel="noreferrer">LLaDA2.X ↗</a>
-        <a class="button button-ghost" href="https://github.com/inclusionAI/LLaDA2.0-Uni" target="_blank" rel="noreferrer">LLaDA2.0-Uni ↗</a>
-        <a class="button button-ghost" href="https://huggingface.co/inclusionAI" target="_blank" rel="noreferrer">Hugging Face ↗</a>
-      </nav>
+    <h1 class="visually-hidden">About LLaDA</h1>
+    <div id="overview">
+      <p class="intro">The LLaDA team at InclusionAI studies how diffusion models revise text, edit images and render simulated worlds in motion.</p>
+      <div class="directions" id="research-areas">
+        {directions.map(({ title, text, model }) => (
+          <a href={withBase(import.meta.env.BASE_URL, `models/${model}/`)}>
+            <h2>{title}<span aria-hidden="true">→</span></h2>
+            <p>{text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <section id="official-links" aria-labelledby="projects-title">
+      <header>
+        <h2 id="projects-title">Open source</h2>
+        <a href="https://huggingface.co/inclusionAI" target="_blank" rel="noreferrer">
+          Hugging Face <span class="external-arrow" aria-hidden="true">↗</span>
+        </a>
+      </header>
+      <ul>
+        {projects.map(({ name, repo, description }) => (
+          <li>
+            <a href={`https://github.com/inclusionAI/${repo ?? name}`} target="_blank" rel="noreferrer">
+              <span class="name">{name}</span>
+              <span class="description">{description}</span>
+              <span class="external-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   </div>
 </BaseLayout>
 
 <style>
-  .about {
-    max-width: 68rem;
-    display: grid;
-    grid-template-columns: minmax(14rem, 0.95fr) minmax(0, 1.35fr);
-    align-items: start;
-    gap: clamp(2.5rem, 6vw, 6rem);
-    padding-block: clamp(2.75rem, 6vw, 5.5rem);
+  .about { max-width: 68rem; padding-block: clamp(2rem, 4vw, 3.25rem) 1rem; }
+  p, h2, ul { margin: 0; }
+  .intro {
+    max-width: 47ch;
+    font-size: clamp(1.35rem, 2.35vw, 1.95rem);
+    font-weight: 480;
+    line-height: 1.35;
+    letter-spacing: -.028em;
+    text-wrap: balance;
   }
-  h1 { margin: 0; font: 550 clamp(2.4rem, 4.5vw, 3.75rem)/1.08 var(--font-sans); letter-spacing: -0.043em; }
-  .about-copy { border-top: 1px solid var(--line); padding-top: var(--space-3); }
-  .about-copy > p { max-width: 55ch; margin: 0 0 var(--space-3); color: var(--muted); font-size: var(--text-body); line-height: 1.65; }
-  .about-copy > p:first-child { color: var(--ink); font-size: var(--text-lead); }
-  .about-links { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-4); }
+  .directions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3.5vw, 3rem);
+    margin-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem);
+  }
+  .directions a { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  h2 { font-size: var(--text-title-md); font-weight: 560; line-height: 1.25; letter-spacing: -.025em; }
+  .directions h2 { display: flex; justify-content: space-between; align-items: center; font-size: var(--text-title-sm); }
+  .directions h2 span { font-size: 1.05rem; font-weight: 450; }
+  .directions p { margin-top: .7rem; color: var(--muted); line-height: 1.6; }
+  a:hover, a:focus-visible { color: var(--accent); }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .25rem .75rem; margin-bottom: 1rem; }
+  header h2 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+  header a { display: flex; gap: .35rem; align-items: center; min-height: var(--control-size); font-size: var(--text-small); font-weight: 510; }
+  .external-arrow { font-size: .875rem; }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+    list-style: none;
+    padding: 0;
+  }
+  li { border-top: 1px solid var(--line); }
+  li a {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr) auto;
+    gap: .8rem;
+    align-items: baseline;
+    min-height: var(--control-size);
+    padding-block: 1.05rem;
+    line-height: 1.45;
+  }
+  .name { font-weight: 550; letter-spacing: -.015em; }
+  .description { color: var(--muted); font-size: var(--text-small); }
+  @media (max-width: 940px) {
+    ul { grid-template-columns: 1fr; }
+  }
   @media (max-width: 760px) {
-    .about { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .directions { grid-template-columns: 1fr; gap: 1.25rem; margin-bottom: 2.25rem; }
+    .directions a { padding-top: 1rem; }
+    .directions p { margin-top: .4rem; }
+    header { margin-bottom: .5rem; }
+  }
+  @media (max-width: 500px) {
+    li a { grid-template-columns: minmax(0, 1fr) auto; row-gap: .2rem; padding-block: .85rem; }
+    .description { grid-row: 2; grid-column: 1 / -1; }
   }
 </style>

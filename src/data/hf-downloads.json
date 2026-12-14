@@ -1,0 +1,23 @@
+{
+  "asOf": "2026-12-14",
+  "downloadsAllTime": {
+    "inclusionAI/invoker-render-1.0": 171886,
+    "inclusionAI/LLaDA2.0-Uni": 31279,
+    "inclusionAI/LLaDA2.0-Uni-FP8": 17716,
+    "inclusionAI/LLaDA2.0-mini": 1390158,
+    "inclusionAI/LLaDA2.0-flash": 10574,
+    "inclusionAI/LLaDA2.0-mini-CAP": 14304,
+    "inclusionAI/LLaDA2.0-flash-CAP": 1463,
+    "inclusionAI/LLaDA2.0-mini-preview": 29031,
+    "inclusionAI/LLaDA2.0-flash-preview": 1958,
+    "inclusionAI/LLaDA2.1-mini": 501287,
+    "inclusionAI/LLaDA2.1-flash": 558843,
+    "inclusionAI/LLaDA2.2-flash": 4876,
+    "inclusionAI/LLaDA2.2-mini": 6940,
+    "inclusionAI/LLaDA-MoE-7B-A1B-Base": 16335,
+    "inclusionAI/LLaDA-MoE-7B-A1B-Instruct": 64281,
+    "inclusionAI/LLaDA-MoE-7B-A1B-Instruct-TD": 4700,
+    "GSAI-ML/LLaDA-MoE-v2-30B-A3B-Base": 510,
+    "GSAI-ML/LLaDA-MoE-v2-30B-A3B-Instruct": 830
+  }
+}

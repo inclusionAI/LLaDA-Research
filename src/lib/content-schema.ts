@@ -12,6 +12,7 @@ export const resourceLinksSchema = z.object({
 export const commonSchema = z.object({
   title: z.string().min(1),
   shortTitle: z.string().min(1).optional(),
+  projectId: z.string().min(1).optional(),
   date: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),
   summary: z.string().min(1),
@@ -32,6 +33,9 @@ export const modelSchema = commonSchema.extend({
   publisher: z.never().optional(),
   family: z.string(),
   modality: z.string(),
+  checkpoints: z.array(z.string().regex(/^[\w.-]+\/[\w.-]+$/))
+    .refine(ids => new Set(ids).size === ids.length, 'Duplicate Hugging Face checkpoint')
+    .default([]),
   status: z.enum(['released', 'preview', 'archived']).default('released'),
   license: z.string().optional(),
   links: resourceLinksSchema,

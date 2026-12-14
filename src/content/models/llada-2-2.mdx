@@ -1,7 +1,7 @@
 ---
 title: "LLaDA2.2"
 date: 2026-07-01
-summary: "A flash checkpoint for agentic diffusion generation through Levenshtein editing."
+summary: "The mini and flash models use Levenshtein editing to revise text during multi-step tasks."
 tags: ["language", "diffusion", "agents"]
 featured: false
 draft: false
@@ -10,6 +10,9 @@ family: "LLaDA 2.x"
 modality: "Language"
 status: "released"
 license: "Apache-2.0"
+checkpoints:
+  - "inclusionAI/LLaDA2.2-flash"
+  - "inclusionAI/LLaDA2.2-mini"
 links:
   project: "https://github.com/inclusionAI/LLaDA2.X"
   paper: "https://github.com/inclusionAI/LLaDA2.X/blob/main/LLaDA2_2_tech_report.pdf"
@@ -19,8 +22,4 @@ links:
 
 LLaDA2.2 extends diffusion generation with Levenshtein editing. Insertion, deletion, and replacement let the model revise sequences for agentic workflows rather than only filling masked positions.
 
-The public release provides one flash checkpoint.
-
-## Checkpoints
-
-- [LLaDA2.2-flash](https://huggingface.co/inclusionAI/LLaDA2.2-flash)
+The release includes mini and flash checkpoints.

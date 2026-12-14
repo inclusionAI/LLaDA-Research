@@ -10,8 +10,25 @@ links:
   project: "https://www.inclusion-ai.org/CodeWorldModel/"
   paper: "https://arxiv.org/abs/2611.22925"
   code: "https://github.com/inclusionAI/CodeWorldModel"
+  model: "https://huggingface.co/inclusionAI/invoker-render-1.0"
 ---
 
-Code World Model 2.0 lets a game or simulation engine control what happens in a scene. The engine produces a simple video that records the camera movement, layout and motion. Invoker-Render uses that video as a guide and draws on a reference image and text to determine the scene’s appearance.
+import WorldModelDemo from '../../components/WorldModelDemo.astro';
 
-The [project demos](https://www.inclusion-ai.org/CodeWorldModel/) show the structural input alongside the rendered video, making it possible to compare which details came from the engine and which came from the model.
+<WorldModelDemo poster={props.cover} />
+
+Watch the car turn off the coastal road and into the parking garage. The engine decides when the car turns and where the camera follows. Invoker-Render has to keep the car recognizable as the light changes from open sunlight to shade.
+
+## What the engine controls
+
+The engine sends a simplified video of the scene, called a proxy. A rough box can tell the model where an object moves. A more detailed outline can also constrain its shape. A reference frame and a text prompt guide the colors, materials and lighting.
+
+Two experiments isolate the controls. In the [tower dive](https://www.inclusion-ai.org/CodeWorldModel/#camera), two cameras start from the same frame and follow different routes. At the [intersection](https://www.inclusion-ai.org/CodeWorldModel/#dynamics), the camera stays on the same route while the traffic signals change who crosses the street.
+
+## Keeping up with the driver
+
+An interactive renderer has to respond before it knows the driver’s next move. The streaming model generates each chunk in four steps. During training it learns to continue from its own previous frames, so it encounters the small errors that can accumulate on a long drive.
+
+The system encodes the next input while decoding the current output. On eight GPUs at 1344 × 768, the time between chunks fell from 1,770 to 930 milliseconds. Throughput rose from **9.9 to 18.0 frames per second** in the [streaming experiment](https://arxiv.org/html/2611.22925v2#S5.F6).
+
+The [recorded driving session](https://www.inclusion-ai.org/CodeWorldModel/#live) shows the driver’s controls and the proxy alongside the generated road.

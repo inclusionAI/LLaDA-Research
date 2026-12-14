@@ -1,0 +1,23 @@
+---
+title: "Code World Model 2.0 (Invoker-Render 1.0)"
+shortTitle: "Code World Model 2.0"
+date: 2026-11-16
+summary: "A 33B video model that renders a simulated world as it unfolds, following the camera path and object motion set by the engine."
+tags: ["video", "world models"]
+draft: false
+participants: ["InclusionAI", "Westlake University", "Zhejiang University"]
+family: "Code World Model"
+modality: "Video"
+status: "released"
+checkpoints:
+  - "inclusionAI/invoker-render-1.0"
+links:
+  project: "https://www.inclusion-ai.org/CodeWorldModel/"
+  paper: "https://arxiv.org/abs/2611.22925"
+  code: "https://github.com/inclusionAI/CodeWorldModel"
+  model: "https://huggingface.co/inclusionAI/invoker-render-1.0"
+---
+
+In Code World Model 2.0, a simulation engine sends Invoker-Render a simplified video of the scene. The engine controls where objects move. A reference image and a text prompt guide how the model renders surfaces, lighting and other visual details.
+
+The 33.12B-parameter streaming model generates each chunk in four steps. It uses the same reference image throughout the session and a short window of previous frames to keep the scene consistent.

@@ -10,8 +10,30 @@ links:
   project: "https://www.inclusion-ai.org/ubtree/"
   paper: "https://arxiv.org/abs/2609.39972"
   code: "https://github.com/inclusionAI/ubtree"
+  model: "https://huggingface.co/collections/inclusionAI/ubtree"
 ---
 
-In speculative decoding, a small model proposes tokens for a larger model to verify. UBTree arranges those proposals in a tree. At each branch, it scores pairs of adjacent tokens to account for how one choice changes the likelihood of the next.
+import UBTreeResults from '../../components/UBTreeResults.astro';
 
-The [project page](https://www.inclusion-ai.org/ubtree/) illustrates how the tree is built and reports how many proposed tokens the verifier accepts across coding and reasoning tasks.
+<figure>
+  <img src={props.cover} width="1440" height="740" alt="Three columns of candidate tokens after the word Tree. The highlighted path goes through works, better and a period." />
+  <figcaption>Each column represents a position in the draft. The blue path shows one possible continuation. The lighter lines mark other pairs that the selector scores.</figcaption>
+</figure>
+
+Suppose a draft begins with “Tree works better.” What happens if the language model chooses “runs” instead? A drafter that proposed only one sentence has to throw away the rest. With a second branch ready, the model can check “runs well” in the same pass.
+
+## How one round works
+
+The unigram proposer predicts a short list of candidates for each position in parallel. The bigram selector then scores every pair across neighboring positions, including “works better” and “runs well” in the example above.
+
+UBTree uses those scores to build a small tree. Paths that start with the same words share their first few nodes. The target model checks the branches together, accepts a prefix and starts the next round from there. The target model still determines which tokens enter the answer.
+
+## Decoding speed across seven benchmarks
+
+With greedy decoding, UBTree sped up Qwen3-8B by **6.94×** on average. The gain varied by task, from 4.25× for dialogue on MT-Bench to 8.65× for math on GSM8K. Switch to sampling to see how the results change when the model can choose from more possible continuations.
+
+<UBTreeResults />
+
+On Qwen3-8B, a single-path DFlash draft produced an average of 6.58 tokens per verification round under greedy decoding. UBTree reached 10.21. Both figures include the extra token the target model generates at the end of a round.
+
+The [project demos](https://www.inclusion-ai.org/ubtree/#demo) show side-by-side runs on the Ling models. To try a draft model with its matching target, follow the [SGLang setup guide](https://www.inclusion-ai.org/ubtree/#quickstart).

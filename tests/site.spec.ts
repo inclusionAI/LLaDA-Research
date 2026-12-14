@@ -4,12 +4,12 @@ const recentPosts = ['/blog/ubtree/', '/blog/code-world-model-2/'];
 
 test('homepage lists dated research updates in descending order', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'LLaDA Research' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Latest research' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'LLaDA Research', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: 'Latest research' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Research index' })).toBeVisible();
 
   const rows = page.locator('.updates li');
-  const links = await rows.locator('h3 a').evaluateAll((items) => items.map((item) => item.getAttribute('href')));
+  const links = await rows.locator('h2 a').evaluateAll((items) => items.map((item) => item.getAttribute('href')));
   expect(links).toEqual(expect.arrayContaining(recentPosts));
   const dates = await rows.locator('time').evaluateAll((items) => items.map((item) => Date.parse(item.getAttribute('datetime') ?? '')));
   expect(dates).toHaveLength(links.length);
@@ -55,7 +55,7 @@ test('site uses the official InclusionAI browser icon', async ({ page }) => {
 });
 
 test('main headings and body use the same sans-serif family across the site', async ({ page }) => {
-  for (const path of ['/', '/models/', '/papers/', '/blog/', '/about/', '/404.html', '/models/llada-2-2/', '/blog/ubtree/']) {
+  for (const path of ['/', '/404.html', '/models/llada-2-2/', '/papers/llada-2-2/', '/blog/ubtree/']) {
     await page.goto(path);
     const heading = page.locator('main h1');
     await expect(heading, path).toBeVisible();
@@ -120,32 +120,63 @@ test('research index filters with the keyboard and restores both collections', a
   const all = filters.getByRole('radio', { name: 'All', exact: true });
   const models = filters.getByRole('radio', { name: 'Models', exact: true });
   const publications = filters.getByRole('radio', { name: 'Publications', exact: true });
-  const modelRows = page.locator('li[data-kind="Models"]:visible');
-  const paperRows = page.locator('li[data-kind="Publications"]:visible');
+  const rows = page.getByRole('region', { name: 'Research index' }).getByRole('listitem');
   await expect(all).toBeChecked();
-  const modelCount = await modelRows.count();
-  const paperCount = await paperRows.count();
-  expect(modelCount).toBeGreaterThan(0);
-  expect(paperCount).toBeGreaterThan(0);
+  await expect(rows).toHaveCount(8);
+  await expect(rows.first()).toContainText('Code World Model 2.0');
+  await expect(rows.nth(1)).toContainText('UBTree');
+  const llada = rows.filter({ hasText: 'LLaDA2.1' });
+  await expect(llada).toHaveCount(1);
+  await expect(llada.getByRole('link', { name: 'Model', exact: true })).toHaveAttribute('href', '/models/llada-2-1/');
+  await expect(llada.getByRole('link', { name: 'Paper', exact: true })).toHaveAttribute('href', '/papers/llada-2-1/');
+  await expect(rows.filter({ hasText: 'UBTree' })).toHaveCount(1);
 
   await all.focus();
   await page.keyboard.press('ArrowRight');
   await expect(models).toBeFocused();
   await expect(models).toBeChecked();
-  await expect(modelRows).toHaveCount(modelCount);
-  await expect(paperRows).toHaveCount(0);
+  await expect(rows).toHaveCount(7);
+  const values = await rows.locator('[data-view="Models"]').evaluateAll(links => links.map(link => Number(link.getAttribute('data-order'))));
+  expect(values).toEqual(values.toSorted((a, b) => b - a));
+  await expect(llada.getByRole('link', { name: 'LLaDA2.1' })).toHaveAttribute('href', '/models/llada-2-1/');
 
   await page.keyboard.press('ArrowRight');
   await expect(publications).toBeChecked();
-  await expect(modelRows).toHaveCount(0);
-  await expect(paperRows).toHaveCount(paperCount);
+  await expect(rows).toHaveCount(6);
+  await expect(rows.first()).toContainText('LLaDA MoE v2');
+  await expect(llada.getByRole('link', { name: /LLaDA2.1/ })).toHaveAttribute('href', '/papers/llada-2-1/');
 
   await page.keyboard.press('ArrowLeft');
   await expect(models).toBeChecked();
   await page.keyboard.press('ArrowLeft');
   await expect(all).toBeChecked();
-  await expect(modelRows).toHaveCount(modelCount);
-  await expect(paperRows).toHaveCount(paperCount);
+  await expect(rows).toHaveCount(8);
+  await expect(rows.first()).toContainText('Code World Model 2.0');
+});
+
+test('post comparisons expose the demo and both decoding modes', async ({ page }) => {
+  await page.goto('/blog/code-world-model-2/');
+  const video = page.locator('video');
+  await expect(video).toHaveAttribute('src', /^https:\/\/www\.inclusion-ai\.org\/CodeWorldModel\/.+\.mp4$/);
+  await expect(page.getByRole('link', { name: 'Watch on the project page' })).toBeVisible();
+  await page.goto('/blog/ubtree/');
+  await expect(page.getByRole('figure').first().getByRole('img')).toHaveAttribute('src', '/research/ubtree.webp');
+  const average = page.getByRole('row', { name: /Average/ });
+  await expect(average).toContainText('6.94×');
+  await page.getByRole('radio', { name: /Sampling/ }).check();
+  await expect(average).toContainText('5.84×');
+  await expect(page.getByRole('table')).toHaveCount(1);
+});
+
+test('About connects each research area to a model and lists the open source projects', async ({ page }) => {
+  await page.goto('/about/');
+  const main = page.getByRole('main');
+  for (const [name, slug] of [['Language', 'llada-2-2'], ['Multimodal', 'llada-2-0-uni'], ['World Models', 'code-world-model-2']]) {
+    await expect(main.getByRole('link', { name: new RegExp('^' + name) })).toHaveAttribute('href', '/models/' + slug + '/');
+  }
+  const projects = main.getByRole('region', { name: 'Open source' });
+  await expect(projects.getByRole('listitem')).toHaveCount(10);
+  await expect(projects.getByRole('link', { name: /UBTree/ })).toHaveAttribute('href', 'https://github.com/inclusionAI/ubtree');
 });
 
 test('primary navigation exposes the archives and research repository', async ({ page, isMobile }) => {
@@ -299,7 +330,7 @@ test('long detail titles wrap within the viewport on mobile', async ({ page }) =
 test('brand links meet the global touch-target minimum', async ({ page }) => {
   await page.goto('/models/');
   const targets = await page.locator(
-    '.brand:visible, .desktop-nav > a:visible, .content-card h2 a:visible, .compact .resource-link:visible',
+    '.brand:visible, .desktop-nav a:visible, .content-card h2 a:visible, .compact .resource-link:visible',
   ).evaluateAll((elements) => elements.map((element) => {
     const box = element.getBoundingClientRect();
     return { width: box.width, height: box.height };
@@ -370,11 +401,30 @@ test('research archives keep titles and summaries readable at desktop and mobile
   }
 });
 
-test('primary content routes are reachable', async ({ page }) => {
-  for (const path of ['/models/', '/papers/', '/blog/', '/about/']) {
-    const response = await page.goto(path);
-    expect(response?.ok(), path).toBeTruthy();
+test('archive headings identify the collection and report its visible entry count', async ({ page }) => {
+  const archives = [
+    ['/models/', 'Model releases'],
+    ['/papers/', 'Papers & technical reports'],
+    ['/blog/', 'Research updates'],
+  ];
+  for (const [path, title] of archives) {
+    await page.goto(path);
+    const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText(title);
+    await expect(heading).toBeInViewport();
+    const cards = page.locator('.archive-list .content-card:visible');
+    const count = await cards.count();
+    await expect(page.locator('.archive-heading .entry-count')).toHaveText(
+      `${count} ${count === 1 ? 'entry' : 'entries'}`,
+    );
+    await expect(cards.first()).toBeInViewport();
   }
+
+  await page.goto('/about/');
+  const heading = page.getByRole('heading', { level: 1, name: 'About LLaDA' });
+  await expect(heading).toHaveClass(/visually-hidden/);
+  await expect(page.locator('#overview p').first()).toBeInViewport();
+  await expect(page.locator('#overview p').first()).toContainText(/diffusion/i);
 });
 
 test('paper archive exposes exactly the publications with InclusionAI participation', async ({ page }) => {
@@ -406,6 +456,12 @@ test('paper detail routes with InclusionAI participation are reachable', async (
     const response = await page.goto(path);
     expect(response?.ok(), path).toBeTruthy();
     await expect(page.locator('main h1').first()).toBeVisible();
+    const citation = page.getByRole('region', { name: 'Citation' });
+    await expect(citation.getByRole('button', { name: 'Copy BibTeX' })).toBeVisible();
+    await citation.getByText('Cite this work').click();
+    await expect(citation.getByRole('code')).toHaveText(path.includes('llada-2-2') ? /^@techreport\{/ : /^@misc\{/);
+    const model = path.replace('/papers/', '/models/').replace('/llada-moe/', '/llada-moe-7b-a1b/');
+    await expect(page.getByRole('region', { name: 'Related' }).getByRole('link').first()).toHaveAttribute('href', model);
   }
 });
 
@@ -428,12 +484,12 @@ test('complete llada lineage shows corrected publication dates', async ({ page }
   }).getByText('Feb 9, 2026', { exact: true })).toBeVisible();
 });
 
-test('model archive exposes six concrete models with InclusionAI participation', async ({ page }) => {
+test('model archive lists releases with InclusionAI participation', async ({ page }) => {
   await page.goto('/models/');
 
   const cards = page.locator('[data-filter-card]');
-  await expect(cards).toHaveCount(6);
   const expectedTitles = [
+    'Code World Model 2.0 (Invoker-Render 1.0)',
     'LLaDA2.0',
     'LLaDA2.1',
     'LLaDA2.2',
@@ -441,19 +497,146 @@ test('model archive exposes six concrete models with InclusionAI participation',
     'LLaDA2.0-Uni',
     'LLaDA-MoE 7B-A1B',
   ];
+  await expect(cards).toHaveCount(expectedTitles.length);
   const titles = await cards.locator('h2').allTextContents();
   expect(titles.toSorted()).toEqual(expectedTitles.toSorted());
 });
 
+const modelCheckpoints = {
+  'code-world-model-2': ['inclusionAI/invoker-render-1.0'],
+  'llada-moe-v2': [
+    'GSAI-ML/LLaDA-MoE-v2-30B-A3B-Base',
+    'GSAI-ML/LLaDA-MoE-v2-30B-A3B-Instruct',
+  ],
+  'llada-2-2': ['inclusionAI/LLaDA2.2-flash', 'inclusionAI/LLaDA2.2-mini'],
+  'llada-2-0-uni': ['inclusionAI/LLaDA2.0-Uni', 'inclusionAI/LLaDA2.0-Uni-FP8'],
+  'llada-2-1': ['inclusionAI/LLaDA2.1-mini', 'inclusionAI/LLaDA2.1-flash'],
+  'llada-2-0': [
+    'inclusionAI/LLaDA2.0-mini',
+    'inclusionAI/LLaDA2.0-flash',
+    'inclusionAI/LLaDA2.0-mini-CAP',
+    'inclusionAI/LLaDA2.0-flash-CAP',
+    'inclusionAI/LLaDA2.0-mini-preview',
+    'inclusionAI/LLaDA2.0-flash-preview',
+  ],
+  'llada-moe-7b-a1b': [
+    'inclusionAI/LLaDA-MoE-7B-A1B-Base',
+    'inclusionAI/LLaDA-MoE-7B-A1B-Instruct',
+    'inclusionAI/LLaDA-MoE-7B-A1B-Instruct-TD',
+  ],
+};
+
+const hfApi = 'https://huggingface.co/api/models**';
+
+test('live download ranking is shared by the research index and model shortcuts', async ({ page, isMobile }) => {
+  await page.route(hfApi, route => route.fulfill({
+    json: [
+      { id: 'inclusionAI/LLaDA2.2-mini', downloadsAllTime: 4000001 },
+      { id: 'inclusionAI/LLaDA2.2-flash', downloadsAllTime: 1 },
+      { id: 'inclusionAI/invoker-render-1.0', downloadsAllTime: 4000001 },
+    ],
+    headers: { 'access-control-allow-origin': '*' },
+  }));
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'Models' }).check();
+  const rows = page.getByRole('region', { name: 'Research index' }).getByRole('listitem');
+  await expect(rows.first()).toContainText('LLaDA2.2');
+  await expect(rows.nth(1)).toContainText('Code World Model');
+  if (!isMobile) {
+    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+    await nav.getByRole('link', { name: 'Models', exact: true }).hover();
+    const shortcuts = nav.getByRole('list').last().getByRole('link');
+    await expect(shortcuts).toHaveCount(3);
+    await expect(shortcuts.first()).toHaveText('LLaDA2.2');
+  }
+  await page.goto('/models/');
+  await expect(page.getByRole('main').getByRole('article').first().getByRole('heading')).toHaveText('LLaDA2.2');
+});
+
+test('model releases retain all-time totals and linked checkpoint counts when Hugging Face is offline', async ({ page }) => {
+  await page.route(hfApi, route => route.abort());
+  await page.goto('/models/');
+
+  for (const [slug, ids] of Object.entries(modelCheckpoints)) {
+    const panel = page.locator(`.content-card:has(h2 a[href="/models/${slug}/"]) details.hf-downloads`);
+    const total = panel.locator('[data-hf-total]');
+    await expect(panel.locator('summary')).toContainText('Total HF downloads');
+    await expect(panel.locator('[data-hf-compact]')).toBeVisible();
+    await panel.locator('summary').click();
+    await expect(total).toBeVisible();
+    await expect(panel.locator('[data-hf-date]')).toHaveText(/^As of \w+ \d{1,2}, \d{4}$/);
+    const counts = await panel.locator('[data-hf-count]').allTextContents();
+    expect(counts).toHaveLength(ids.length);
+    let sum = 0;
+    for (const count of counts) {
+      expect(count).toMatch(/^\d{1,3}(,\d{3})*$/);
+      sum += Number(count.replaceAll(',', ''));
+    }
+    await expect(total).toHaveText(sum.toLocaleString('en-US'));
+    for (const id of ids) {
+      await expect(panel.locator(`li[data-hf-repo="${id}"] a`)).toHaveAttribute('href', `https://huggingface.co/${id}`);
+    }
+  }
+});
+
+test('download refresh uses only all-time counts, accepts zero and keeps saved totals for incomplete releases', async ({ page }) => {
+  await page.route(hfApi, route => route.abort());
+  await page.goto('/models/');
+  const partial = page.locator('.hf-downloads:has([data-hf-repo="inclusionAI/LLaDA2.1-mini"])');
+  await partial.locator('summary').click();
+  await expect(partial.locator('[data-hf-total]')).toBeVisible();
+  const savedTotal = await partial.locator('[data-hf-total]').innerText();
+  const savedCounts = await partial.locator('[data-hf-count]').allTextContents();
+  await page.unroute(hfApi);
+  await page.route(hfApi, route => {
+    const query = new URL(route.request().url()).searchParams;
+    const json = query.get('author') === 'inclusionAI' && query.get('expand') === 'downloadsAllTime' ? [
+      { id: 'inclusionAI/LLaDA2.2-flash', downloadsAllTime: 0 },
+      { id: 'inclusionAI/LLaDA2.2-mini', downloadsAllTime: 1234567, downloads: 123 },
+      { id: 'inclusionAI/LLaDA2.1-mini', downloadsAllTime: 99999 },
+      { id: 'inclusionAI/LLaDA2.1-flash', downloads: 456 },
+    ] : [];
+    return route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.reload();
+
+  const current = page.locator('.hf-downloads:has([data-hf-repo="inclusionAI/LLaDA2.2-flash"])');
+  await expect(current.locator('[data-hf-compact]')).toHaveText('1.23M');
+  await current.locator('summary').click();
+  await partial.locator('summary').click();
+  await expect(current.locator('[data-hf-total]')).toBeVisible();
+  await expect(partial.locator('[data-hf-total]')).toBeVisible();
+  await expect(current.locator('[data-hf-total]')).toHaveText('1,234,567');
+  await expect(current.locator('[data-hf-count]')).toHaveText(['0', '1,234,567']);
+  await expect(partial.locator('[data-hf-total]')).toHaveText(savedTotal);
+  await expect(partial.locator('[data-hf-count]')).toHaveText(savedCounts);
+});
+
+test('model sort defaults to exact totals and keeps open weights when sorting by date', async ({ page }) => {
+  await page.route(hfApi, route => route.abort());
+  await page.goto('/models/');
+  const cards = page.getByRole('main').getByRole('article');
+  const titles = cards.getByRole('heading', { level: 2 });
+  const initial = await titles.allTextContents();
+  const sort = page.getByRole('combobox', { name: 'Sort model releases' });
+  const llada = cards.filter({ has: page.getByRole('heading', { name: 'LLaDA2.1', exact: true }) });
+  await expect(llada).not.toContainText('released');
+  await expect(llada.getByRole('link', { name: 'Project' })).toHaveCount(0);
+  await llada.getByText('Weights (2)').click();
+  await expect(sort).toHaveValue('downloads');
+  const totals = await cards.locator('[data-hf-total]').evaluateAll(nodes => nodes.map(n => Number(n.getAttribute('data-value'))));
+  expect(totals).toEqual(totals.toSorted((a, b) => b - a));
+  await sort.selectOption('date');
+  const dates = await cards.locator('time').evaluateAll(nodes => nodes.map(n => Date.parse(n.getAttribute('datetime')!)));
+  expect(dates).toEqual(dates.toSorted((a, b) => b - a));
+  await expect(llada.getByRole('link', { name: 'LLaDA2.1-mini' })).toBeVisible();
+  await sort.selectOption('downloads');
+  await expect(titles).toHaveText(initial);
+});
+
 test('model detail routes with InclusionAI participation are reachable', async ({ page }) => {
-  for (const path of [
-    '/models/llada-moe-7b-a1b/',
-    '/models/llada-2-0/',
-    '/models/llada-2-1/',
-    '/models/llada-2-2/',
-    '/models/llada-moe-v2/',
-    '/models/llada-2-0-uni/',
-  ]) {
+  for (const slug of Object.keys(modelCheckpoints)) {
+    const path = `/models/${slug}/`;
     const response = await page.goto(path);
     expect(response?.ok(), path).toBeTruthy();
     await expect(page.locator('main h1').first()).toBeVisible();
@@ -461,38 +644,8 @@ test('model detail routes with InclusionAI participation are reachable', async (
 });
 
 test('model detail pages enumerate checkpoint releases', async ({ page }) => {
-  const cases = [
-    {
-      path: '/models/llada-moe-7b-a1b/',
-      checkpoints: [
-        'https://huggingface.co/inclusionAI/LLaDA-MoE-7B-A1B-Base',
-        'https://huggingface.co/inclusionAI/LLaDA-MoE-7B-A1B-Instruct',
-      ],
-    },
-    {
-      path: '/models/llada-2-0/',
-      checkpoints: [
-        'https://huggingface.co/inclusionAI/LLaDA2.0-mini',
-        'https://huggingface.co/inclusionAI/LLaDA2.0-flash',
-        'https://huggingface.co/inclusionAI/LLaDA2.0-mini-CAP',
-        'https://huggingface.co/inclusionAI/LLaDA2.0-flash-CAP',
-      ],
-    },
-    {
-      path: '/models/llada-2-1/',
-      checkpoints: [
-        'https://huggingface.co/inclusionAI/LLaDA2.1-mini',
-        'https://huggingface.co/inclusionAI/LLaDA2.1-flash',
-      ],
-    },
-    {
-      path: '/models/llada-2-2/',
-      checkpoints: ['https://huggingface.co/inclusionAI/LLaDA2.2-flash'],
-    },
-  ];
-
-  for (const { path, checkpoints } of cases) {
-    await page.goto(path);
+  for (const [slug, checkpoints] of Object.entries(modelCheckpoints)) {
+    await page.goto(`/models/${slug}/`);
     await expect(page.locator('.prose').getByRole('heading', {
       name: 'Checkpoints',
       exact: true,
@@ -501,7 +654,7 @@ test('model detail pages enumerate checkpoint releases', async ({ page }) => {
     const links = page.locator('.prose h2 + ul > li > a');
     await expect(links).toHaveCount(checkpoints.length);
     for (let index = 0; index < checkpoints.length; index += 1) {
-      await expect(links.nth(index)).toHaveAttribute('href', checkpoints[index]);
+      await expect(links.nth(index)).toHaveAttribute('href', `https://huggingface.co/${checkpoints[index]}`);
     }
   }
 });
@@ -560,4 +713,37 @@ test('mobile homepage does not overflow horizontally', async ({ page }) => {
   await page.goto('/');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
+});
+
+test('desktop navigation previews each section, supports the keyboard and opens real destinations', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the touch menu uses direct section links');
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+  for (const name of ['Research', 'Models', 'Publications', 'Blog', 'About']) {
+    const trigger = nav.locator('.nav-link', { hasText: name });
+    await trigger.hover();
+    const panel = nav.locator('.nav-panel:visible');
+    await expect(panel).toHaveCount(1);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await panel.getByRole('link').first().hover();
+    await expect(panel).toBeVisible();
+  }
+  await page.locator('footer').hover();
+  await expect(nav.locator('.nav-panel:visible')).toHaveCount(0);
+
+  const blog = nav.getByRole('link', { name: 'Blog', exact: true });
+  await blog.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(nav.getByRole('link', { name: 'Browse all posts' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(blog).toBeFocused();
+  await expect(nav.locator('.nav-panel:visible')).toHaveCount(0);
+
+  await blog.hover();
+  await nav.getByRole('link', { name: 'UBTree', exact: true }).click();
+  await expect(page.locator('main h1')).toHaveText('UBTree');
+  await nav.getByRole('link', { name: 'Research', exact: true }).hover();
+  await nav.getByRole('link', { name: 'Research index', exact: true }).click();
+  await expect(page).toHaveURL(/\/#research-index$/);
+  await expect(page.locator('#research-index')).toBeInViewport();
 });

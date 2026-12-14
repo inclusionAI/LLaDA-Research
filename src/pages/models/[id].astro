@@ -27,9 +27,19 @@ const relatedEntries = [
 
 <ContentLayout {...entry.data}>
   <div slot="aside" class="resource-panel">
-    <p>{entry.data.family} · {entry.data.modality} · {entry.data.status}</p>
+    <p>{[entry.data.family, entry.data.modality, entry.data.status !== 'released' && entry.data.status].filter(Boolean).join(' · ')}</p>
     <ResourceLinks links={entry.data.links} />
   </div>
   <Content />
+  {entry.data.checkpoints.length > 0 && (
+    <Fragment>
+      <h2 id="checkpoints">Checkpoints</h2>
+      <ul>
+        {entry.data.checkpoints.map(id => (
+          <li><a href={`https://huggingface.co/${id}`}>{id.split('/')[1]}</a></li>
+        ))}
+      </ul>
+    </Fragment>
+  )}
   <RelatedContent slot="related" currentId={entry.id} currentKind="model" entries={relatedEntries} tags={entry.data.tags} />
 </ContentLayout>

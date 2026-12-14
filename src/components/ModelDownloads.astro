@@ -1,0 +1,83 @@
+---
+import type { releaseDownloads } from '../lib/hf-downloads';
+
+interface Props {
+  checkpoints: string[];
+  stats: ReturnType<typeof releaseDownloads>;
+}
+
+const { checkpoints, stats } = Astro.props;
+---
+
+{checkpoints.length > 0 && (
+  <details class="hf-downloads">
+    <summary>
+      <span class="weights">Weights ({checkpoints.length})</span>
+      <svg class="chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="m3 6 5 5 5-5" />
+      </svg>
+      <span class="metric">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 2v10m-4-4 4 4 4-4M3 13v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" />
+        </svg>
+        <span><span class="total-label">Total </span>HF downloads</span>
+        <strong data-hf-compact>{stats?.compact ?? '—'}</strong>
+      </span>
+    </summary>
+    <div class="breakdown">
+      <ul>
+        {checkpoints.map((id, index) => (
+          <li data-hf-repo={id}>
+            <a href={`https://huggingface.co/${id}`} target="_blank" rel="noreferrer">
+              {id.split('/')[1]}<span aria-hidden="true">&nbsp;↗</span>
+            </a>
+            <span data-hf-count>{stats?.counts[index] ?? '—'}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="total">
+        <span>Total <small data-hf-date>{stats?.asOf ?? 'Unavailable'}</small></span>
+        <strong data-hf-total data-value={stats?.value}>{stats?.total ?? '—'}</strong>
+      </div>
+    </div>
+  </details>
+)}
+
+<style>
+  .hf-downloads {
+    flex: 1 0 min(100%, 22rem);
+    min-width: 0;
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+    container-type: inline-size;
+  }
+  summary, .metric { display: flex; align-items: center; gap: .4rem; }
+  summary { min-height: var(--control-size); cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .weights { color: var(--ink-soft); font-weight: 520; }
+  .metric { margin-left: auto; }
+  strong { color: var(--ink); font-weight: 580; }
+  .metric strong { min-width: 6ch; text-align: right; }
+  .chevron { transition: transform var(--motion-fast); }
+  [open] .chevron { transform: rotate(180deg); }
+  summary:is(:hover, :focus-visible) :is(.weights, .chevron), a:is(:hover, :focus-visible) { color: var(--accent); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li, .total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+  }
+  a { display: block; padding-block: .75rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+  .total { padding-top: .7rem; font-weight: 520; }
+  small { margin-left: .35rem; color: var(--muted); font-size: var(--text-meta); font-weight: 400; }
+  @container (max-width: 21rem) {
+    .metric svg, .total-label { display: none; }
+    a { font-size: var(--text-label); }
+    .metric strong { min-width: 0; }
+  }
+</style>

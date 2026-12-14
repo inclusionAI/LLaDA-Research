@@ -38,6 +38,15 @@ describe('common content schema', () => {
 });
 
 describe('official research schemas', () => {
+  it('rejects duplicate checkpoints and non-repository paths', () => {
+    const parse = (checkpoints: string[]) => modelSchema.safeParse({
+      ...officialModel, participants: ['InclusionAI'], checkpoints,
+    }).success;
+    expect(parse(['inclusionAI/LLaDA2.2-flash', 'inclusionAI/LLaDA2.2-mini'])).toBe(true);
+    expect(parse(['org/model', 'org/model'])).toBe(false);
+    expect(parse(['https://huggingface.co/org/model'])).toBe(false);
+  });
+
   it('requires InclusionAI participation for models', () => {
     expect(modelSchema.safeParse({ ...officialModel, participants: ['Other Lab'] }).success).toBe(false);
     expect(modelSchema.safeParse({ ...officialModel, participants: [] }).success).toBe(false);

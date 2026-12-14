@@ -64,6 +64,11 @@ const pathByKind: Record<Kind, string> = { model: 'models', paper: 'papers', blo
     gap: clamp(1rem, 3vw, 2.5rem);
   }
 
+  .related-grid > a:only-child {
+    grid-column: 1 / -1;
+    max-width: 68ch;
+  }
+
   .related-grid a {
     display: block;
     padding: 0;

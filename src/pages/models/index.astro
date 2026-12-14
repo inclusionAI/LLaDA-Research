@@ -1,18 +1,29 @@
 ---
-import { getCollection } from 'astro:content';
+import ArchiveHeading from '../../components/ArchiveHeading.astro';
 import ContentCard from '../../components/ContentCard.astro';
+import ModelDownloads from '../../components/ModelDownloads.astro';
+import { rankedModels } from '../../lib/model-ranking';
 import '../../styles/archive.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { sortPublished } from '../../lib/content';
 import { withBase } from '../../lib/site-config';
 
-const entries = sortPublished(await getCollection('models'), import.meta.env.DEV);
+const entries = await rankedModels(import.meta.env.DEV);
 const base = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title="Models" description="Explore released models across the LLaDA diffusion research family.">
+<BaseLayout title="Models" description="Explore model releases, checkpoints and Hugging Face downloads for LLaDA and Code World Model.">
   <div class="archive-page shell">
-    <h1>Models</h1>
+    <ArchiveHeading title="Model releases" count={entries.length}>
+      <label class="sort-control" hidden>
+        <select aria-label="Sort model releases">
+          <option value="downloads">Most downloaded</option>
+          <option value="date">Most recent</option>
+        </select>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="m3 6 5 5 5-5" />
+        </svg>
+      </label>
+    </ArchiveHeading>
     <div class="archive-list">
       {entries.map((entry) => (
         <ContentCard
@@ -21,11 +32,69 @@ const base = import.meta.env.BASE_URL;
           summary={entry.data.summary}
           date={entry.data.date}
           tags={entry.data.tags}
-          meta={`${entry.data.modality} · ${entry.data.status}`}
+          meta={entry.data.status === 'released' ? entry.data.modality : `${entry.data.modality} · ${entry.data.status}`}
           cover={entry.data.cover}
-          links={entry.data.links}
-        />
+          links={entry.data.checkpoints.length ? { ...entry.data.links, model: undefined } : entry.data.links}
+        >
+          <ModelDownloads slot="downloads" checkpoints={entry.data.checkpoints} stats={entry.stats} />
+        </ContentCard>
       ))}
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  import { liveModelCounts } from '../../lib/live-models';
+
+  const list = document.querySelector<HTMLElement>('.archive-list')!;
+  const control = document.querySelector<HTMLElement>('.sort-control')!;
+  const sort = control.querySelector('select')!;
+  const releaseDate = (card: HTMLElement) => Date.parse(card.querySelector('time')!.dateTime);
+  const byDate = Array.from(list.querySelectorAll<HTMLElement>('.content-card'))
+    .sort((a, b) => releaseDate(b) - releaseDate(a));
+  const total = (card: HTMLElement) => Number(card.querySelector<HTMLElement>('[data-hf-total]')?.dataset.value ?? -1);
+  const reorder = () => {
+    const cards = sort.value === 'downloads' ? byDate.toSorted((a, b) => total(b) - total(a)) : byDate;
+    cards.forEach((card, i) => {
+      if (list.children[i] !== card) list.insertBefore(card, list.children[i]);
+    });
+  };
+  control.hidden = false;
+  sort.addEventListener('change', reorder);
+  reorder();
+
+  liveModelCounts().then(counts => {
+    for (const card of byDate) {
+      const details = card.querySelector('.hf-downloads');
+      const stats = counts.get(card.querySelector<HTMLAnchorElement>('h2 a')!.href);
+      if (!details || !stats) continue;
+      const full = details.querySelector<HTMLElement>('[data-hf-total]')!;
+      full.dataset.value = String(stats.value);
+      full.textContent = stats.total;
+      details.querySelector('[data-hf-compact]')!.textContent = stats.compact;
+      details.querySelector('[data-hf-date]')!.textContent = stats.asOf;
+      details.querySelectorAll('[data-hf-count]').forEach((count, i) => {
+        count.textContent = stats.counts[i];
+      });
+    }
+    if (sort.value === 'downloads') reorder();
+  });
+</script>
+
+<style>
+  .sort-control { position: relative; color: var(--ink-soft); }
+  .sort-control svg { position: absolute; right: 0; top: calc(50% - 7px); pointer-events: none; }
+  select {
+    appearance: none;
+    field-sizing: content;
+    padding: 0 1.35rem 0 0;
+    min-height: var(--control-size);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 520 var(--text-small)/1.35 var(--font-sans);
+    text-align: right;
+    cursor: pointer;
+  }
+  .sort-control:is(:hover, :focus-within) { color: var(--accent); }
+</style>

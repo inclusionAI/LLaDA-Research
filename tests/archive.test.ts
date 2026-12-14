@@ -37,4 +37,11 @@ describe('selectRelated', () => {
     ];
     expect(selectRelated(collision, { id: 'llada-2-0-uni', kind: 'paper' }, ['multimodal']).map(({ kind }) => kind)).toEqual(['model']);
   });
+
+  it('puts the matching project first even when slugs and tags differ, then varies recommendations', () => {
+    const model = { ...entries[4], data: { ...entries[4].data, projectId: 'current' } };
+    const sibling = { ...entries[1], id: 'same-project', kind: 'paper', data: { ...entries[1].data, projectId: 'strong' } };
+    const results = selectRelated([...entries.slice(0, 4), model, sibling], entries[0], entries[0].data.tags);
+    expect(results.map(entry => entry.id)).toEqual(['unrelated', 'strong', 'newer']);
+  });
 });

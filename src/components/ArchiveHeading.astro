@@ -1,0 +1,16 @@
+---
+interface Props {
+  title: string;
+  count: number;
+}
+
+const { title, count } = Astro.props;
+---
+
+<header class="archive-heading">
+  <h1>{title}</h1>
+  <div class="archive-tools">
+    <span class="entry-count">{count} {count === 1 ? 'entry' : 'entries'}</span>
+    <slot />
+  </div>
+</header>

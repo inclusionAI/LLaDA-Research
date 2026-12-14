@@ -1,13 +1,41 @@
 .archive-page.shell {
   max-width: 68rem;
-  padding-block: clamp(2.75rem, 6vw, 5.5rem) clamp(2rem, 4vw, 4rem);
+  padding-block: 2rem clamp(2rem, 4vw, 4rem);
 }
 
-.archive-page > h1 {
-  margin: 0 0 clamp(2rem, 4vw, 3.5rem);
-  color: var(--ink);
-  font: 550 clamp(2.4rem, 4.5vw, 3.75rem)/1.08 var(--font-sans);
-  letter-spacing: -0.043em;
+.archive-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .35rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.archive-tools {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+@media (max-width: 480px) {
+  .archive-tools:has(select) { width: 100%; }
+}
+
+.archive-heading h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+
+.archive-heading .entry-count {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
 }
 
 .archive-page .archive-list {

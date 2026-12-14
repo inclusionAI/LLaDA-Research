@@ -1,18 +1,22 @@
 ---
 title: "LLaDA MoE v2"
 date: 2026-08-04
-summary: "A research preview scaling mixture-of-experts diffusion language models to a 30B-A3B configuration."
+summary: "A sparse diffusion language model with 30B total parameters and 3B active parameters, available in Base and Instruct versions."
 tags: ["language", "diffusion", "moe", "scaling"]
 featured: false
 draft: false
 participants: ["InclusionAI"]
 family: "LLaDA MoE"
 modality: "Language"
-status: "preview"
+status: "released"
+checkpoints:
+  - "GSAI-ML/LLaDA-MoE-v2-30B-A3B-Base"
+  - "GSAI-ML/LLaDA-MoE-v2-30B-A3B-Instruct"
 links:
+  model: "https://huggingface.co/GSAI-ML/LLaDA-MoE-v2-30B-A3B-Instruct"
   paper: "https://arxiv.org/abs/2608.03457"
 ---
 
 LLaDA MoE v2 studies scaling principles for Mixture-of-Experts diffusion language models and reports a 30B-A3B model.
 
-This entry is a research preview. No public checkpoint or code repository is linked until a verified release is available.
+GSAI-ML hosts the Base and Instruct checkpoints on Hugging Face.

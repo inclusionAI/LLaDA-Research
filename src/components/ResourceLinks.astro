@@ -22,7 +22,9 @@ const definitions: Array<[keyof ResourceMap, string]> = [
   ['model', 'Models'],
   ['modelscope', 'ModelScope'],
 ];
-const available = definitions.filter(([key]) => Boolean(links[key]));
+const available = definitions.filter(([key]) =>
+  links[key] && !(key === 'project' && links.project === links.code)
+);
 ---
 
 {available.length > 0 && (
