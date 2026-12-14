@@ -104,13 +104,13 @@ For a custom domain, configure the domain in Pages settings and set `SITE_URL` a
 ## Model Collections by the Team
 | Model Collection & Link  | Short Description | 
 |:------------------------|:---------------------------|
-| [LLaDA-MoE](https://huggingface.co/collections/inclusionAI/llada) | collection for LLaDA-MoE series | 
-| [LLaDA2.0](https://huggingface.co/collections/inclusionAI/llada20) | collection for LLaDA2.0 & LLaDA2.0-Uni | 
-| [LLaDA2.1](https://huggingface.co/collections/inclusionAI/llada21) | collection for LLaDA2.1 | 
-| [LLaDA2.2](https://huggingface.co/collections/inclusionAI/llada22) | collection for LLaDA2.2 | 
-| [UBTree](https://huggingface.co/collections/inclusionAI/ubtree) | collection for UBTree series spec-decoding | 
-| [LLaDAImage](https://huggingface.co/collections/inclusionAI/llada-image) | collection for LLaDA-Image DiT models | 
-| [TwinFlow](https://huggingface.co/collections/inclusionAI/twinflow) | collection for TwinFlow few-step DiT models | 
+| [LLaDA-MoE](https://huggingface.co/collections/inclusionAI/llada) | collection models for LLaDA-MoE v1 & v2 series | 
+| [LLaDA2.0](https://huggingface.co/collections/inclusionAI/llada20) | collection models for LLaDA2.0 & LLaDA2.0-Uni | 
+| [LLaDA2.1](https://huggingface.co/collections/inclusionAI/llada21) | collection models for LLaDA2.1 | 
+| [LLaDA2.2](https://huggingface.co/collections/inclusionAI/llada22) | collection models for LLaDA2.2 | 
+| [UBTree](https://huggingface.co/collections/inclusionAI/ubtree) | collection of UBTree series spec-decoding models | 
+| [LLaDA-Image](https://huggingface.co/collections/inclusionAI/llada-image) | collection of LLaDA-Image DiT models | 
+| [TwinFlow](https://huggingface.co/collections/inclusionAI/twinflow) | collection of TwinFlow few-step DiT models | 
 
 ## License
 
