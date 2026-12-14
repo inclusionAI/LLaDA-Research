@@ -135,13 +135,16 @@ test('research index filters with the keyboard and restores both collections', a
   await expect(llada).toHaveCount(1);
   await expect(llada.getByRole('link', { name: 'Model', exact: true })).toHaveAttribute('href', '/models/llada-2-1/');
   await expect(llada.getByRole('link', { name: 'Paper', exact: true })).toHaveAttribute('href', '/papers/llada-2-1/');
-  await expect(rows.filter({ hasText: 'UBTree' })).toHaveCount(1);
+  const ubtree = rows.filter({ hasText: 'UBTree' });
+  await expect(ubtree).toHaveCount(1);
+  await expect(ubtree.getByRole('link', { name: 'Model', exact: true })).toHaveAttribute('href', '/models/ubtree/');
 
   await all.focus();
   await page.keyboard.press('ArrowRight');
   await expect(models).toBeFocused();
   await expect(models).toBeChecked();
-  await expect(rows).toHaveCount(8);
+  await expect(rows).toHaveCount(9);
+  await expect(ubtree.locator('[data-hf-compact]')).toHaveText(/\d/);
   await expect(image.locator('[data-hf-compact]')).toHaveText(/\d/);
   const values = await rows.locator('[data-view="Models"]').evaluateAll(links => links.map(link => Number(link.getAttribute('data-order'))));
   expect(values).toEqual(values.toSorted((a, b) => b - a));
@@ -160,6 +163,32 @@ test('research index filters with the keyboard and restores both collections', a
   await expect(all).toBeChecked();
   await expect(rows).toHaveCount(9);
   await expect(rows.first()).toContainText('Code World Model 2.0');
+});
+
+test('blog posts that link to weights also have a corresponding model release', async ({ page }) => {
+  await page.goto('/blog/');
+  const releases = page.locator('.content-card:has(a[href^="https://huggingface.co/"]) h2 a');
+  const posts = await releases.evaluateAll(links => links.map(link => link.getAttribute('href')!));
+  expect(posts).toContain('/blog/ubtree/');
+  await page.goto('/');
+  for (const post of posts) {
+    const row = page.locator(`.index-rows li:has(a[href="${post}"])`);
+    await expect(row.getByRole('link', { name: 'Model', exact: true })).toHaveAttribute('href', /^\/models\//);
+  }
+});
+
+test('the index opens matching HF weights for LLaDA-Image and UBTree', async ({ page }) => {
+  await page.route(hfApi, route => route.abort());
+  for (const slug of ['llada-image', 'ubtree'] as const) {
+    await page.goto('/');
+    const row = page.locator(`[data-project="${slug}"]`);
+    await row.getByRole('link', { name: 'Weights' }).click();
+    const card = page.locator(`#weights-${slug}`);
+    await expect(card.getByRole('heading')).toBeInViewport();
+    await expect(card.locator('details[open]')).toHaveCount(1);
+    await expect(card.locator('[data-hf-count]')).toHaveCount(modelCheckpoints[slug].length);
+    await expect(card.locator('[data-hf-total]')).toBeVisible();
+  }
 });
 
 test('post comparisons expose the demo and both decoding modes', async ({ page }) => {
@@ -529,6 +558,7 @@ test('model archive lists releases with InclusionAI participation', async ({ pag
   const cards = page.locator('[data-filter-card]');
   const expectedTitles = [
     'Code World Model 2.0 (Invoker-Render 1.0)',
+    'UBTree',
     'LLaDA2.0',
     'LLaDA2.1',
     'LLaDA2.2',
@@ -544,6 +574,11 @@ test('model archive lists releases with InclusionAI participation', async ({ pag
 
 const modelCheckpoints = {
   'code-world-model-2': ['inclusionAI/invoker-render-1.0'],
+  ubtree: [
+    'inclusionAI/Qwen3.8-27B-UBTree',
+    'inclusionAI/Ling-3.0-tiny-UBTree',
+    'inclusionAI/Ling-3.0-flash-UBTree',
+  ],
   'llada-image': [
     'inclusionAI/LLaDA-Image',
     'inclusionAI/LLaDA-Image-FP8',
@@ -767,7 +802,7 @@ test('mobile homepage does not overflow horizontally', async ({ page }) => {
   expect(overflow).toBe(false);
 });
 
-test('desktop navigation previews each section, supports the keyboard and opens real destinations', async ({ page, isMobile }) => {
+test('desktop navigation previews each section, supports the keyboard and opens real destinations', async ({ page, isMobile, browserName }) => {
   test.skip(isMobile, 'the touch menu uses direct section links');
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Primary navigation' });
@@ -786,7 +821,13 @@ test('desktop navigation previews each section, supports the keyboard and opens 
   const blog = nav.getByRole('link', { name: 'Blog', exact: true });
   await blog.focus();
   await page.keyboard.press('ArrowDown');
-  await expect(nav.getByRole('link', { name: 'Browse all posts' })).toBeFocused();
+  await expect(nav.getByRole('link', { name: 'Research updates' })).toBeFocused();
+  // macOS WebKit uses Option+Tab to include links in keyboard navigation.
+  const nextLink = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  await page.keyboard.press(nextLink);
+  const coverage = nav.getByRole('link', { name: 'Media coverage' });
+  await expect(coverage).toBeFocused();
+  await expect(coverage).toHaveAttribute('href', '/blog/media/');
   await page.keyboard.press('Escape');
   await expect(blog).toBeFocused();
   await expect(nav.locator('.nav-panel:visible')).toHaveCount(0);

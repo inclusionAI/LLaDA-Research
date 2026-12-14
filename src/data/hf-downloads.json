@@ -1,6 +1,9 @@
 {
   "asOf": "2026-12-14",
   "downloadsAllTime": {
+    "inclusionAI/Qwen3.8-27B-UBTree": 3025,
+    "inclusionAI/Ling-3.0-tiny-UBTree": 2587,
+    "inclusionAI/Ling-3.0-flash-UBTree": 1768,
     "inclusionAI/invoker-render-1.0": 171886,
     "inclusionAI/LLaDA-Image": 22916,
     "inclusionAI/LLaDA-Image-FP8": 1766,

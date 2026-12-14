@@ -43,7 +43,10 @@ const groups: Record<string, Group[]> = {
     { title: 'Recent papers', links: papers },
   ],
   'blog/': [
-    { title: 'Archive', links: [{ label: 'Browse all posts', href: local('blog/') }] },
+    { title: 'Archive', links: [
+      { label: 'Research updates', href: local('blog/') },
+      { label: 'Media coverage', href: local('blog/media/') },
+    ] },
     { title: 'Recent posts', links: posts },
   ],
   'about/': [

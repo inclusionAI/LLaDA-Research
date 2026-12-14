@@ -32,6 +32,7 @@ const index = Array.from(projects, ([key, group]) => {
     post && { label: 'Blog', href: path(post) },
     paper ? { label: 'Paper', href: path(paper) } : paperUrl && { label: 'Paper', href: paperUrl },
     model && { label: 'Model', href: path(model) },
+    model?.collection === 'models' && model.data.checkpoints.length > 0 && { label: 'Weights', href: withBase(base, `models/#weights-${model.id}`) },
     code && { label: 'Code', href: code },
   ].filter(link => !!link);
   const stats = model && statsByModel.get(model.id);
@@ -213,6 +214,6 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
     .index-rows li { grid-template-columns: minmax(0,1fr); gap: 0 1rem; padding-block: .6rem; }
     .index-rows time, .row-downloads { grid-column: 2; grid-row: 1; padding-top: .2rem; font-size: var(--text-label); }
     .row-title { grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: start; padding-block: .55rem; }
-    .row-links { grid-column: 1 / -1; }
+    .row-links { grid-column: 1 / -1; column-gap: clamp(.5rem, 3.25vw, 1.2rem); }
   }
 </style>

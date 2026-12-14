@@ -11,7 +11,7 @@ const entries = await rankedModels(import.meta.env.DEV);
 const base = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title="Models" description="Explore model releases, checkpoints and Hugging Face downloads for LLaDA, LLaDA-Image and Code World Model.">
+<BaseLayout title="Models" description="Explore model releases, checkpoints and Hugging Face downloads for LLaDA, LLaDA-Image, UBTree and Code World Model.">
   <div class="archive-page shell">
     <ArchiveHeading title="Model releases" count={entries.length}>
       <label class="sort-control" hidden>
@@ -27,6 +27,7 @@ const base = import.meta.env.BASE_URL;
     <div class="archive-list">
       {entries.map((entry) => (
         <ContentCard
+          id={`weights-${entry.id}`}
           href={withBase(base, `models/${entry.id}/`)}
           title={entry.data.title}
           summary={entry.data.summary}
@@ -62,6 +63,17 @@ const base = import.meta.env.BASE_URL;
   control.hidden = false;
   sort.addEventListener('change', reorder);
   reorder();
+
+  function openLinkedWeights() {
+    const card = document.getElementById(location.hash.slice(1));
+    const panel = card?.querySelector<HTMLDetailsElement>('details.hf-downloads');
+    if (card && panel) {
+      panel.open = true;
+      card.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }
+  window.addEventListener('hashchange', openLinkedWeights);
+  openLinkedWeights();
 
   liveModelCounts().then(counts => {
     for (const card of byDate) {

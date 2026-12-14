@@ -1,0 +1,25 @@
+---
+title: "UBTree"
+date: 2026-10-14
+updatedDate: 2026-12-01
+summary: "Draft models for Ling-3.0-tiny, Ling-3.0-flash and Qwen3.8-27B that let each target model check several possible continuations in one pass."
+tags: ["language", "speculative decoding"]
+draft: false
+participants: ["InclusionAI", "University of Illinois Urbana-Champaign", "Purdue University"]
+family: "UBTree"
+modality: "Speculative decoding"
+status: "released"
+checkpoints:
+  - "inclusionAI/Qwen3.8-27B-UBTree"
+  - "inclusionAI/Ling-3.0-tiny-UBTree"
+  - "inclusionAI/Ling-3.0-flash-UBTree"
+links:
+  project: "https://www.inclusion-ai.org/ubtree/"
+  paper: "https://arxiv.org/abs/2609.39972"
+  code: "https://github.com/inclusionAI/ubtree"
+  model: "https://huggingface.co/collections/inclusionAI/ubtree"
+---
+
+UBTree proposes tokens at several positions in parallel. It scores neighboring pairs to build a tree of possible continuations. The target language model verifies the branches together and decides which tokens to keep.
+
+Choose the checkpoint that matches your target model. For example, pair Qwen3.8-27B-UBTree with Qwen3.8-27B. The [serving guide](https://github.com/inclusionAI/ubtree/blob/main/docs/serving.md) gives the settings for each pair.
