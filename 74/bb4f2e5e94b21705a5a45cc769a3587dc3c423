@@ -1,0 +1,49 @@
+src/components/CitationCopy.astro
+  s_5d9dd1f70a2ff0::t_2cd72d6f6f6721 56-58,63-66,69-70,74-75,79-83,87
+src/components/ContentCard.astro
+  s_5d9dd1f70a2ff0::t_463e40a861b6e1 17,21,23-25,27-30,43-46,50-63,65-75
+src/components/RelatedContent.astro
+  s_5d9dd1f70a2ff0::t_6802271add572f 48,64,74-75,78-79,82-83,89-90,104,108-109
+src/components/ResourceLinks.astro
+  s_5d9dd1f70a2ff0::t_84f18a7337fb2b 39,42,45-47,50-53,55-61
+src/content/blog/code-world-model-2.mdx
+  s_5d9dd1f70a2ff0::t_982a2e296bae59 1-17
+src/content/blog/ubtree.mdx
+  s_5d9dd1f70a2ff0::t_a45ceb9022f614 1-17
+src/layouts/ContentLayout.astro
+  s_5d9dd1f70a2ff0::t_9588ca35d18f0b 27,40-41
+src/pages/about.astro
+  s_5d9dd1f70a2ff0::t_f9b2a5fb79c4ab 7,21-27,29-35
+src/pages/blog/index.astro
+  s_5d9dd1f70a2ff0::t_aeef19f7477968 4,15,32
+src/pages/index.astro
+  s_5d9dd1f70a2ff0::t_b0dced8bb4e838 2,4-18,21-73,75-126
+src/pages/models/index.astro
+  s_5d9dd1f70a2ff0::t_8e555323c23991 4,15
+src/pages/papers/[id].astro
+  s_5d9dd1f70a2ff0::t_18343fa370c2a3 35
+src/pages/papers/index.astro
+  s_5d9dd1f70a2ff0::t_5e745727d0f25d 4,15
+src/styles/archive.css
+  s_5d9dd1f70a2ff0::t_3ff3d989c64779 1-15
+src/styles/content.css
+  s_5d9dd1f70a2ff0::t_a6871b6172b8f7 1-7,9-22,25-36,38,40-60
+tests/site.spec.ts
+  s_5d9dd1f70a2ff0::t_6c21982dcbbdc9 3-5,7-19,21,23-30,57-75,78,88-113,117,119-148,151,161-163,175,178-199,205,248,274-275,279,290,295-296,355-369
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "74bb4f2e5e94b21705a5a45cc769a3587dc3c423",
+  "prompts": {},
+  "sessions": {
+    "s_5d9dd1f70a2ff0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27300-f9ed-7bc0-aa46-ee803850448f",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "haimu.ll <haimu.ll@antgroup.com>"
+    }
+  }
+}
