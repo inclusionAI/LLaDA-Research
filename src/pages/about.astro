@@ -14,6 +14,11 @@ const directions = [
     model: 'llada-2-0-uni',
   },
   {
+    title: 'Image Generation',
+    text: 'LLaDA-Image generates and edits images from text instructions. Turbo does both in four sampling steps.',
+    model: 'llada-image',
+  },
+  {
     title: 'World Models',
     text: 'Code World Model 2.0 renders video from a simulation. The engine controls the camera and how objects move.',
     model: 'code-world-model-2',
@@ -26,7 +31,7 @@ const projects = [
   { name: 'IDM', description: 'Distillation for LLaDA-Image' },
   { name: 'UBTree', repo: 'ubtree', description: 'Speculative decoding' },
   { name: 'LLaDA-UI', description: 'Agents for user interfaces' },
-  { name: 'LLaDA-Image', description: 'Text-to-image generation' },
+  { name: 'LLaDA-Image', description: 'Image generation and editing' },
   { name: 'LLaDA2.0-Uni', description: 'Image understanding and generation' },
   { name: 'LLaDA2.X', description: 'Diffusion language models' },
   { name: 'dFactory', description: 'Pretraining and post-training' },
@@ -85,7 +90,7 @@ const projects = [
   }
   .directions {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: clamp(1.5rem, 3.5vw, 3rem);
     margin-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem);
   }
@@ -118,6 +123,9 @@ const projects = [
   }
   .name { font-weight: 550; letter-spacing: -.015em; }
   .description { color: var(--muted); font-size: var(--text-small); }
+  @media (max-width: 1024px) {
+    .directions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 940px) {
     ul { grid-template-columns: 1fr; }
   }

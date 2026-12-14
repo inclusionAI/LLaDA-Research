@@ -122,9 +122,15 @@ test('research index filters with the keyboard and restores both collections', a
   const publications = filters.getByRole('radio', { name: 'Publications', exact: true });
   const rows = page.getByRole('region', { name: 'Research index' }).getByRole('listitem');
   await expect(all).toBeChecked();
-  await expect(rows).toHaveCount(8);
+  await expect(rows).toHaveCount(9);
   await expect(rows.first()).toContainText('Code World Model 2.0');
   await expect(rows.nth(1)).toContainText('UBTree');
+  const image = rows.filter({ hasText: 'LLaDA-Image' });
+  await expect(image).toHaveCount(1);
+  await expect(rows.nth(2)).toContainText('LLaDA-Image');
+  await expect(image.getByRole('link', { name: 'Model', exact: true })).toHaveAttribute('href', '/models/llada-image/');
+  await expect(image.getByRole('link', { name: 'Paper', exact: true })).toHaveAttribute('href', '/papers/llada-image/');
+  await expect(image.getByRole('link', { name: 'Code', exact: true })).toHaveAttribute('href', 'https://github.com/inclusionAI/LLaDA-Image');
   const llada = rows.filter({ hasText: 'LLaDA2.1' });
   await expect(llada).toHaveCount(1);
   await expect(llada.getByRole('link', { name: 'Model', exact: true })).toHaveAttribute('href', '/models/llada-2-1/');
@@ -135,22 +141,24 @@ test('research index filters with the keyboard and restores both collections', a
   await page.keyboard.press('ArrowRight');
   await expect(models).toBeFocused();
   await expect(models).toBeChecked();
-  await expect(rows).toHaveCount(7);
+  await expect(rows).toHaveCount(8);
+  await expect(image.locator('[data-hf-compact]')).toHaveText(/\d/);
   const values = await rows.locator('[data-view="Models"]').evaluateAll(links => links.map(link => Number(link.getAttribute('data-order'))));
   expect(values).toEqual(values.toSorted((a, b) => b - a));
   await expect(llada.getByRole('link', { name: 'LLaDA2.1' })).toHaveAttribute('href', '/models/llada-2-1/');
 
   await page.keyboard.press('ArrowRight');
   await expect(publications).toBeChecked();
-  await expect(rows).toHaveCount(6);
-  await expect(rows.first()).toContainText('LLaDA MoE v2');
+  await expect(rows).toHaveCount(7);
+  await expect(rows.first()).toContainText('LLaDA-Image');
+  await expect(rows.nth(1)).toContainText('LLaDA MoE v2');
   await expect(llada.getByRole('link', { name: /LLaDA2.1/ })).toHaveAttribute('href', '/papers/llada-2-1/');
 
   await page.keyboard.press('ArrowLeft');
   await expect(models).toBeChecked();
   await page.keyboard.press('ArrowLeft');
   await expect(all).toBeChecked();
-  await expect(rows).toHaveCount(8);
+  await expect(rows).toHaveCount(9);
   await expect(rows.first()).toContainText('Code World Model 2.0');
 });
 
@@ -171,7 +179,12 @@ test('post comparisons expose the demo and both decoding modes', async ({ page }
 test('About connects each research area to a model and lists the open source projects', async ({ page }) => {
   await page.goto('/about/');
   const main = page.getByRole('main');
-  for (const [name, slug] of [['Language', 'llada-2-2'], ['Multimodal', 'llada-2-0-uni'], ['World Models', 'code-world-model-2']]) {
+  for (const [name, slug] of [
+    ['Language', 'llada-2-2'],
+    ['Multimodal', 'llada-2-0-uni'],
+    ['Image Generation', 'llada-image'],
+    ['World Models', 'code-world-model-2'],
+  ]) {
     await expect(main.getByRole('link', { name: new RegExp('^' + name) })).toHaveAttribute('href', '/models/' + slug + '/');
   }
   const projects = main.getByRole('region', { name: 'Open source' });
@@ -431,8 +444,8 @@ test('paper archive exposes exactly the publications with InclusionAI participat
   await page.goto('/papers/');
 
   const cards = page.locator('[data-filter-card]');
-  await expect(cards).toHaveCount(6);
   const expectedTitles = [
+    'LLaDA-Image: Building Strong Image Generators with Fully Open Training Recipes',
     'LLaDA2.0: Scaling Up Diffusion Language Models to 100B',
     'LLaDA2.1: Speeding Up Text Diffusion via Token Editing',
     'LLaDA2.2: Enabling Agentic Diffusion Language Models via Levenshtein Editing',
@@ -440,12 +453,14 @@ test('paper archive exposes exactly the publications with InclusionAI participat
     'LLaDA-MoE: A Sparse MoE Diffusion Language Model',
     'LLaDA MoE v2: Scaling Mixture-of-Experts Diffusion Language Models',
   ];
+  await expect(cards).toHaveCount(expectedTitles.length);
   const titles = await cards.locator('h2').allTextContents();
   expect(titles.toSorted()).toEqual(expectedTitles.toSorted());
 });
 
 test('paper detail routes with InclusionAI participation are reachable', async ({ page }) => {
   for (const path of [
+    '/papers/llada-image/',
     '/papers/llada-2-0/',
     '/papers/llada-2-1/',
     '/papers/llada-2-2/',
@@ -459,10 +474,34 @@ test('paper detail routes with InclusionAI participation are reachable', async (
     const citation = page.getByRole('region', { name: 'Citation' });
     await expect(citation.getByRole('button', { name: 'Copy BibTeX' })).toBeVisible();
     await citation.getByText('Cite this work').click();
-    await expect(citation.getByRole('code')).toHaveText(path.includes('llada-2-2') ? /^@techreport\{/ : /^@misc\{/);
+    const citationType = path.includes('llada-2-2') ? 'techreport' : path.includes('llada-image') ? 'article' : 'misc';
+    await expect(citation.getByRole('code')).toHaveText(new RegExp(`^@${citationType}\\{`));
     const model = path.replace('/papers/', '/models/').replace('/llada-moe/', '/llada-moe-7b-a1b/');
     await expect(page.getByRole('region', { name: 'Related' }).getByRole('link').first()).toHaveAttribute('href', model);
   }
+});
+
+test('LLaDA-Image links the release to the original paper and copies its citation', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => sessionStorage.setItem('copied', text) },
+    });
+  });
+  await page.goto('/models/llada-image/');
+  await expect(page.locator('.content-meta time')).toHaveText('September 4, 2026');
+  const resources = page.getByRole('navigation', { name: 'External resources' });
+  await expect(resources.getByRole('link', { name: 'Models', exact: true }))
+    .toHaveAttribute('href', 'https://huggingface.co/collections/inclusionAI/llada-image');
+  await expect(resources.getByRole('link', { name: 'ModelScope', exact: true }))
+    .toHaveAttribute('href', 'https://modelscope.cn/models/inclusionAI/LLaDA-Image');
+  await expect(resources.getByRole('link', { name: 'Paper' })).toHaveAttribute('href', 'https://arxiv.org/abs/2609.03796');
+  await page.getByRole('region', { name: 'Related' }).getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/papers\/llada-image\/?$/);
+  await expect(page.locator('.content-meta time')).toHaveText('September 3, 2026');
+  await page.getByRole('button', { name: 'Copy BibTeX' }).click();
+  const copied = await page.evaluate(() => sessionStorage.getItem('copied'));
+  expect(copied).toContain('@article{LLaDAImage,');
+  expect(copied).toContain('arXiv:2609.03796');
 });
 
 test('research detail metadata states participating organizations', async ({ page }) => {
@@ -495,7 +534,8 @@ test('model archive lists releases with InclusionAI participation', async ({ pag
     'LLaDA2.2',
     'LLaDA MoE v2',
     'LLaDA2.0-Uni',
-    'LLaDA-MoE 7B-A1B',
+    'LLaDA-MoE v1',
+    'LLaDA-Image',
   ];
   await expect(cards).toHaveCount(expectedTitles.length);
   const titles = await cards.locator('h2').allTextContents();
@@ -504,6 +544,12 @@ test('model archive lists releases with InclusionAI participation', async ({ pag
 
 const modelCheckpoints = {
   'code-world-model-2': ['inclusionAI/invoker-render-1.0'],
+  'llada-image': [
+    'inclusionAI/LLaDA-Image',
+    'inclusionAI/LLaDA-Image-FP8',
+    'inclusionAI/LLaDA-Image-Turbo',
+    'inclusionAI/LLaDA-Image-Turbo-FP8',
+  ],
   'llada-moe-v2': [
     'GSAI-ML/LLaDA-MoE-v2-30B-A3B-Base',
     'GSAI-ML/LLaDA-MoE-v2-30B-A3B-Instruct',
@@ -680,8 +726,14 @@ test('llada 2 model resources link checkpoints and official collections', async 
   }
 });
 
-test('llada moe 7b-a1b omits unverified repository links', async ({ page }) => {
+test('LLaDA-MoE v1 keeps its original URLs without size suffixes in labels', async ({ page }) => {
+  await page.goto('/models/');
+  const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'LLaDA-MoE v1' }) });
+  await card.locator('summary').click();
+  await expect(card).not.toContainText('7B-A1B');
   await page.goto('/models/llada-moe-7b-a1b/');
+  await expect(page.locator('main h1')).toHaveText('LLaDA-MoE v1');
+  await expect(page.getByRole('main')).not.toContainText('7B-A1B');
   const resources = page.getByRole('navigation', { name: 'External resources' });
   await expect(resources.getByRole('link', { name: 'Project' })).toHaveCount(0);
   await expect(resources.getByRole('link', { name: 'Code' })).toHaveCount(0);

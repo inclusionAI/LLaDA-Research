@@ -1,0 +1,25 @@
+---
+title: "LLaDA-Image"
+date: 2026-09-04
+summary: "Generate images from text, edit a reference image with instructions, or render Chinese and English lettering in a scene."
+tags: ["image", "generation", "editing"]
+draft: false
+participants: ["InclusionAI"]
+family: "LLaDA-Image"
+modality: "Image"
+status: "released"
+checkpoints:
+  - "inclusionAI/LLaDA-Image"
+  - "inclusionAI/LLaDA-Image-FP8"
+  - "inclusionAI/LLaDA-Image-Turbo"
+  - "inclusionAI/LLaDA-Image-Turbo-FP8"
+links:
+  paper: "https://arxiv.org/abs/2609.03796"
+  code: "https://github.com/inclusionAI/LLaDA-Image"
+  model: "https://huggingface.co/collections/inclusionAI/llada-image"
+  modelscope: "https://modelscope.cn/models/inclusionAI/LLaDA-Image"
+---
+
+The same checkpoint handles generation and editing. To create an image, describe the scene in a prompt. To edit it, supply a reference image and describe what should change.
+
+For detailed images, the recommended setting is **50 sampling steps** with the base model. For faster iterations, use **4 steps** with LLaDA-Image-Turbo. Both versions are available in BF16 and FP8.

@@ -3,6 +3,11 @@ export interface DownloadSnapshot {
   downloadsAllTime: Record<string, number>;
 }
 
+// Keep the original repository IDs for downloads and links.
+export function checkpointLabel(id: string) {
+  return id.split('/')[1].replace(/^LLaDA-MoE-7B-A1B-/, 'LLaDA-MoE v1 · ');
+}
+
 // Count downloads since each checkpoint repository was created.
 export async function fetchDownloads(ids: string[]): Promise<DownloadSnapshot> {
   const wanted = new Set(ids);

@@ -2,6 +2,10 @@
   "asOf": "2026-12-14",
   "downloadsAllTime": {
     "inclusionAI/invoker-render-1.0": 171886,
+    "inclusionAI/LLaDA-Image": 22916,
+    "inclusionAI/LLaDA-Image-FP8": 1766,
+    "inclusionAI/LLaDA-Image-Turbo": 2633,
+    "inclusionAI/LLaDA-Image-Turbo-FP8": 2523,
     "inclusionAI/LLaDA2.0-Uni": 31279,
     "inclusionAI/LLaDA2.0-Uni-FP8": 17716,
     "inclusionAI/LLaDA2.0-mini": 1390158,

@@ -1,7 +1,7 @@
 ---
 title: "LLaDA-MoE: A Sparse MoE Diffusion Language Model"
 date: 2025-09-29
-summary: "Trains a sparse 7B-A1B diffusion language model from scratch on ~20T tokens, demonstrating that Mixture-of-Experts sparsity can be effectively combined with discrete diffusion training."
+summary: "Introduces LLaDA-MoE v1, a diffusion language model that uses sparse expert routing to reduce computation during inference."
 tags: ["language", "diffusion", "moe"]
 featured: false
 draft: false
@@ -27,4 +27,4 @@ links:
   model: "https://huggingface.co/inclusionAI/LLaDA-MoE-7B-A1B-Instruct"
 ---
 
-LLaDA-MoE trains a sparse 7B-A1B diffusion language model from scratch on approximately 20 trillion tokens, applying Mixture-of-Experts sparsity to diffusion language modeling.
+The team trained LLaDA-MoE v1 from scratch on approximately 20 trillion tokens. The paper compares the instruction-tuned model with dense language models on tasks including coding and mathematical reasoning.

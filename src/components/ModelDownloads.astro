@@ -1,5 +1,5 @@
 ---
-import type { releaseDownloads } from '../lib/hf-downloads';
+import { checkpointLabel, type releaseDownloads } from '../lib/hf-downloads';
 
 interface Props {
   checkpoints: string[];
@@ -29,7 +29,7 @@ const { checkpoints, stats } = Astro.props;
         {checkpoints.map((id, index) => (
           <li data-hf-repo={id}>
             <a href={`https://huggingface.co/${id}`} target="_blank" rel="noreferrer">
-              {id.split('/')[1]}<span aria-hidden="true">&nbsp;↗</span>
+              {checkpointLabel(id)}<span aria-hidden="true">&nbsp;↗</span>
             </a>
             <span data-hf-count>{stats?.counts[index] ?? '—'}</span>
           </li>

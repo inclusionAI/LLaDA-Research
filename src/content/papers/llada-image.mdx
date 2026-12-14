@@ -1,0 +1,31 @@
+---
+title: "LLaDA-Image: Building Strong Image Generators with Fully Open Training Recipes"
+shortTitle: "LLaDA-Image"
+date: 2026-09-03
+summary: "Shows how a diffusion transformer can learn from images alone before it learns to follow text prompts and editing instructions."
+tags: ["image", "generation", "editing"]
+draft: false
+participants: ["InclusionAI"]
+venue: "arXiv"
+citation: |-
+  @article{LLaDAImage,
+    title = {{LLaDA-Image: Building Strong Image Generators with Fully Open Training Recipes}},
+    author = {Chuyan Chen and Haoxing Chen and Kun Chen and Zhenglin Cheng and Long Cui and
+              Ruishan Fang and Zhangxuan Gu and Zhicheng Huang and Zhenzhong Lan and
+              Yuanting Lei and Haoquan Li and Jianguo Li and Rongchuan Li and Sidu Li and
+              Tao Lin and Deyuan Liu and Jiacheng Liu and Lin Liu and Yuxuan Lou and
+              Zhisheng Lu and Yuxin Ma and Shuheng Shen and Peng Sun and Chaoyang Wang and
+              Hongjun Wang and Xiaomei Wang and Yongxin Wang and Chengzhang Wu and
+              Hongru Wu and Jun Xie},
+    journal = {arXiv preprint arXiv:2609.03796},
+    year = {2026}
+  }
+links:
+  paper: "https://arxiv.org/abs/2609.03796"
+  code: "https://github.com/inclusionAI/LLaDA-Image"
+  model: "https://huggingface.co/collections/inclusionAI/llada-image"
+---
+
+LLaDA-Image pairs a 6B diffusion transformer with a vision-language module built on LLaDA2.0-Mini. The team trains the transformer from scratch and keeps the vision-language module frozen.
+
+The first two training stages use images without captions. Later stages introduce image–text pairs and train generation and editing together. The team then distills the model into LLaDA-Image-Turbo, which generates images in two to four sampling steps.

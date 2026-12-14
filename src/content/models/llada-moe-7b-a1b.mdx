@@ -1,8 +1,8 @@
 ---
-title: "LLaDA-MoE 7B-A1B"
+title: "LLaDA-MoE v1"
 projectId: "llada-moe"
 date: 2025-09-11
-summary: "A sparse diffusion language model with 7B total capacity and about 1.4B active parameters."
+summary: "A sparse diffusion language model trained from scratch on about 20 trillion tokens."
 tags: ["language", "diffusion", "moe"]
 featured: false
 draft: false
@@ -19,6 +19,6 @@ links:
   model: "https://huggingface.co/inclusionAI/LLaDA-MoE-7B-A1B-Instruct"
 ---
 
-LLaDA-MoE 7B-A1B was trained from scratch on about 20 trillion tokens, with 7B total parameters and roughly 1.4B active parameters. It is the earlier from-scratch sparse lineage, distinct from LLaDA2.0.
+LLaDA-MoE v1 routes each token to a subset of experts. During inference, it activates about 1.4 billion of its 7 billion parameters.
 
 The release includes Base, Instruct and a trajectory-distilled Instruct-TD variant.

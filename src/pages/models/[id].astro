@@ -4,6 +4,7 @@ import RelatedContent from '../../components/RelatedContent.astro';
 import ResourceLinks from '../../components/ResourceLinks.astro';
 import ContentLayout from '../../layouts/ContentLayout.astro';
 import { isEntryVisible } from '../../lib/content';
+import { checkpointLabel } from '../../lib/hf-downloads';
 
 export async function getStaticPaths() {
   const entries = (await getCollection('models')).filter(({ data }) => isEntryVisible(data.draft, import.meta.env.DEV));
@@ -36,7 +37,7 @@ const relatedEntries = [
       <h2 id="checkpoints">Checkpoints</h2>
       <ul>
         {entry.data.checkpoints.map(id => (
-          <li><a href={`https://huggingface.co/${id}`}>{id.split('/')[1]}</a></li>
+          <li><a href={`https://huggingface.co/${id}`}>{checkpointLabel(id)}</a></li>
         ))}
       </ul>
     </Fragment>
