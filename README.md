@@ -89,26 +89,28 @@ In GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
 For a custom domain, configure the domain in Pages settings and set `SITE_URL` and `BASE_PATH=/` in the build environment.
 
 ## Opensource Repositories by the Team
-|Repo-Name & Links  |Short Description | 
+|Repo-Name & Link  |Short Description | 
 |:------------------------|:---------------------------|
-| [LLaDA2.X](https://github.com/inclusionAI/LLaDA2.X) |main github repo for LLaDA 2.x series |
-| [dFactory](https://github.com/inclusionAI/dFactory) |training (both pre/post-training) framework for LLaDA series |
-| [dInfer](https://github.com/inclusionAI/dInfer) |inference framework for LLaDA-MoE v1 & v2 |
-| [LLaDA2.0-Uni](https://github.com/inclusionAI/LLaDA2.0-Uni) |main github repo for LLaDA 2.0-Uni |
-| [UBTree](https://github.com/inclusionAI/ubtree) |repo for our dLLM based speculative decoding algorithm UBTree|
+| [LLaDA2.X](https://github.com/inclusionAI/LLaDA2.X) | main github repo for LLaDA 2.x series |
+| [dFactory](https://github.com/inclusionAI/dFactory) | training (both pre/post-training) framework for LLaDA series |
+| [dInfer](https://github.com/inclusionAI/dInfer) | inference framework for LLaDA-MoE v1 & v2 |
+| [LLaDA2.0-Uni](https://github.com/inclusionAI/LLaDA2.0-Uni) | main github repo for LLaDA 2.0-Uni |
+| [UBTree](https://github.com/inclusionAI/ubtree) | repo for our dLLM based speculative decoding algorithm UBTree|
 | [LLaDA-Image](https://github.com/inclusionAI/LLaDA-Image) |main github repo for LLaDA-Image|
-| [TwinFlow](https://github.com/inclusionAI/TwinFlow) |repo for few-step distillation in LLaDA-Image|
-| [IDM](https://github.com/inclusionAI/IDM) |repo for few-step distillation in LLaDA-Image|
-| [LLaDA-UI](https://github.com/inclusionAI/LLaDA-UI) |repo for LLaDA based UI-Agent|
+| [TwinFlow](https://github.com/inclusionAI/TwinFlow) | repo for few-step distillation in DiT based image generator|
+| [IDM](https://github.com/inclusionAI/IDM) | repo for few-step distillation in LLaDA-Image|
+| [LLaDA-UI](https://github.com/inclusionAI/LLaDA-UI) | repo for LLaDA based UI-Agent|
 
 ## Model Collections by the Team
-- [LLaDA-MoE](https://huggingface.co/collections/inclusionAI/llada)
-- [LLaDA2.0](https://huggingface.co/collections/inclusionAI/llada20)
-- [LLaDA2.1](https://huggingface.co/collections/inclusionAI/llada21)
-- [LLaDA2.2](https://huggingface.co/collections/inclusionAI/llada22)
-- [UBTree](https://huggingface.co/collections/inclusionAI/ubtree)
-- [LLaDAImage](https://huggingface.co/collections/inclusionAI/llada-image)
-- [TwinFlow](https://huggingface.co/collections/inclusionAI/twinflow)
+| Model Collection & Link  | Short Description | 
+|:------------------------|:---------------------------|
+| [LLaDA-MoE](https://huggingface.co/collections/inclusionAI/llada) | collection for LLaDA-MoE series | 
+| [LLaDA2.0](https://huggingface.co/collections/inclusionAI/llada20) | collection for LLaDA2.0 & LLaDA2.0-Uni | 
+| [LLaDA2.1](https://huggingface.co/collections/inclusionAI/llada21) | collection for LLaDA2.1 | 
+| [LLaDA2.2](https://huggingface.co/collections/inclusionAI/llada22) | collection for LLaDA2.2 | 
+| [UBTree](https://huggingface.co/collections/inclusionAI/ubtree) | collection for UBTree series spec-decoding | 
+| [LLaDAImage](https://huggingface.co/collections/inclusionAI/llada-image) | collection for LLaDA-Image DiT models | 
+| [TwinFlow](https://huggingface.co/collections/inclusionAI/twinflow) | collection for TwinFlow few-step DiT models | 
 
 ## License
 
