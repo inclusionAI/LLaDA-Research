@@ -1,6 +1,6 @@
 # LLaDA Research Website
 
-An English-first research index for the LLaDA 2.x model family. The site publishes models, papers, and technical blog posts from MDX and deploys as a static GitHub Pages site.
+An English-first research index for the LLaDA series model family by the AGI Research center team from Inclusion-AI. The site released models, papers, and technical blog posts from MDX and deploys as a static GitHub Pages site.
 
 ## Local development
 
@@ -88,13 +88,25 @@ In GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
 
 For a custom domain, configure the domain in Pages settings and set `SITE_URL` and `BASE_PATH=/` in the build environment.
 
-## Initial content sources
-
-The included release metadata and links come from the official public projects:
-
+## Opensource repositories by the Team
 - [LLaDA2.X](https://github.com/inclusionAI/LLaDA2.X)
+- [dFactory](https://github.com/inclusionAI/dFactory)
+- [dInfer](https://github.com/inclusionAI/dInfer)
 - [LLaDA2.0-Uni](https://github.com/inclusionAI/LLaDA2.0-Uni)
-- [InclusionAI on Hugging Face](https://huggingface.co/inclusionAI)
+- [UBTree](https://github.com/inclusionAI/ubtree)
+- [LLaDA-Image](https://github.com/inclusionAI/LLaDA-Image)
+- [TwinFlow](https://github.com/inclusionAI/TwinFlow)
+- [IDM](https://github.com/inclusionAI/IDM)
+- [LLaDA-UI](https://github.com/inclusionAI/LLaDA-UI)
+
+## Model Collections by the Team
+- [LLaDA-MoE](https://huggingface.co/collections/inclusionAI/llada)
+- [LLaDA2.0](https://huggingface.co/collections/inclusionAI/llada20)
+- [LLaDA2.1](https://huggingface.co/collections/inclusionAI/llada21)
+- [LLaDA2.2](https://huggingface.co/collections/inclusionAI/llada22)
+- [UBTree](https://huggingface.co/collections/inclusionAI/ubtree)
+- [LLaDAImage](https://huggingface.co/collections/inclusionAI/llada-image)
+- [TwinFlow](https://huggingface.co/collections/inclusionAI/twinflow)
 
 ## License
 
