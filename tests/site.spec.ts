@@ -1,40 +1,33 @@
 import { expect, test } from '@playwright/test';
 
-test('homepage presents a focused research proposition and three-layer index', async ({ page, isMobile }) => {
+const recentPosts = ['/blog/ubtree/', '/blog/code-world-model-2/'];
+
+test('homepage lists dated research updates in descending order', async ({ page }) => {
   await page.goto('/');
-  if (isMobile) {
-    await expect(page.getByLabel('Open navigation')).toBeVisible();
-  } else {
-    await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'LLaDA Research' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Latest research' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Research index' })).toBeVisible();
+
+  const rows = page.locator('.updates li');
+  const links = await rows.locator('h3 a').evaluateAll((items) => items.map((item) => item.getAttribute('href')));
+  expect(links).toEqual(expect.arrayContaining(recentPosts));
+  const dates = await rows.locator('time').evaluateAll((items) => items.map((item) => Date.parse(item.getAttribute('datetime') ?? '')));
+  expect(dates).toHaveLength(links.length);
+  expect(dates.every(Number.isFinite)).toBe(true);
+  expect(dates).toEqual(dates.toSorted((a, b) => b - a));
+  for (const row of await rows.all()) {
+    await expect(row.locator('p')).toHaveText(/\S/);
   }
+});
 
-  await expect(page.getByRole('heading', { name: 'Beyond next-token prediction.', exact: true })).toBeVisible();
-  expect(await page.locator('[data-research-updates]').count()).toBe(0);
-  expect(await page.locator('[data-update-entry]').count()).toBe(0);
-  expect(await page.locator('[data-research-column]').count()).toBe(0);
-
-  const heroCta = page.locator('[data-hero-cta]');
-  expect(await heroCta.count()).toBe(1);
-  expect(await heroCta.evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(['/papers/']);
-
-  const selectedWork = page.locator('[data-selected-work]');
-  expect(await selectedWork.count()).toBe(2);
-  expect(await selectedWork.evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual([
-    '/papers/llada-2-2/',
-    '/papers/llada-2-0-uni/',
-  ]);
-  expect(await selectedWork.allTextContents()).toEqual([
-    expect.stringContaining('LLaDA2.2'),
-    expect.stringContaining('LLaDA2.0-Uni'),
-  ]);
-
-  const programLinks = page.locator('[data-program-link]');
-  expect(await programLinks.count()).toBe(2);
-  expect(await programLinks.evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual([
-    '/models/',
-    '/papers/',
-  ]);
-  expect(await programLinks.locator('.program-title').allTextContents()).toEqual(['Models', 'Publications']);
+test('blog archive links to both research updates', async ({ page }) => {
+  for (const path of recentPosts) {
+    await page.goto('/blog/');
+    await page.locator(`main a[href="${path}"]`).first().click();
+    await expect(page).toHaveURL(new RegExp(`${path}?$`));
+    await expect(page.locator('main h1')).toBeVisible();
+    await expect(page.locator('.prose')).toContainText(/\S/);
+  }
 });
 
 test('site chrome uses the approved black LLaDA wordmark through base-safe paths', async ({ page }) => {
@@ -61,222 +54,28 @@ test('site uses the official InclusionAI browser icon', async ({ page }) => {
   await expect(favicon).toHaveAttribute('href', 'https://www.inclusion-ai.org/img/favicon.png');
 });
 
-test('hero CTA uses an arrow cue without any underline decoration', async ({ page }) => {
-  await page.goto('/');
-
-  const heroLink = page.locator('.hero-links a').first();
-  const label = heroLink.locator('.hero-link-label');
-  const arrow = heroLink.locator('.hero-link-arrow');
-  await expect(label).toBeVisible();
-  const labelMetrics = await label.evaluate((element) => {
-    const style = getComputedStyle(element);
-    return {
-      fontSize: Number.parseFloat(style.fontSize),
-      height: element.getBoundingClientRect().height,
-      overflow: style.overflow,
-      position: style.position,
-      zIndex: style.zIndex,
-    };
-  });
-  expect(labelMetrics.height - labelMetrics.fontSize).toBeGreaterThanOrEqual(8);
-  expect(labelMetrics).toMatchObject({ overflow: 'visible', position: 'relative', zIndex: '1' });
-  const decoration = await heroLink.evaluate((element) => ({
-    borderWidth: getComputedStyle(element).borderBottomWidth,
-    pseudoContent: getComputedStyle(element, '::after').content,
-    textDecorationLine: getComputedStyle(element).textDecorationLine,
-  }));
-  expect(decoration).toEqual({
-    borderWidth: '0px',
-    pseudoContent: 'none',
-    textDecorationLine: 'none',
-  });
-  await expect(arrow).toHaveCSS('transform', 'none');
-
-  await heroLink.hover();
-  await expect(arrow).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, -2)');
-
-  await page.mouse.move(0, 0);
-  await expect(arrow).toHaveCSS('transform', 'none');
-  await heroLink.focus();
-  await expect(arrow).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, -2)');
+test('main headings and body use the same sans-serif family across the site', async ({ page }) => {
+  for (const path of ['/', '/models/', '/papers/', '/blog/', '/about/', '/404.html', '/models/llada-2-2/', '/blog/ubtree/']) {
+    await page.goto(path);
+    const heading = page.locator('main h1');
+    await expect(heading, path).toBeVisible();
+    const styles = await heading.evaluate((element) => {
+      const body = getComputedStyle(document.body);
+      const title = getComputedStyle(element);
+      const firstFamily = (family: string) => family.split(',')[0].replace(/["']/g, '').trim();
+      return {
+        body: firstFamily(body.fontFamily), title: firstFamily(title.fontFamily),
+        titleStack: title.fontFamily, bodySize: parseFloat(body.fontSize), titleSize: parseFloat(title.fontSize),
+      };
+    });
+    expect(styles.titleStack, path).toMatch(/sans-serif|system-ui/i);
+    expect(styles.title, path).toBe(styles.body);
+    expect(styles.titleSize, path).toBeGreaterThan(styles.bodySize);
+    expect(styles.bodySize, path).toBeGreaterThanOrEqual(16);
+  }
 });
 
-test('homepage supporting type is readable at desktop and mobile sizes', async ({ page }) => {
-  const expectFontSizeAtLeast = async (selector: string, minimum: number) => {
-    const size = await page.locator(selector).first().evaluate((element) => (
-      Number.parseFloat(getComputedStyle(element).fontSize)
-    ));
-    expect.soft(size, `${selector} font size`).toBeGreaterThanOrEqual(minimum);
-  };
-
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/');
-
-  await expectFontSizeAtLeast('.hero-kicker', 10.8);
-  await expectFontSizeAtLeast('.hero-summary', 15);
-  await expectFontSizeAtLeast('.hero-links a', 12);
-  await expectFontSizeAtLeast('.selected-work .section-header p', 10.8);
-  await expectFontSizeAtLeast('.selected-work h2', 22);
-  await expectFontSizeAtLeast('.work-meta', 10.8);
-  await expectFontSizeAtLeast('.work-copy h3', 20);
-  await expectFontSizeAtLeast('.work-copy p', 14);
-  await expectFontSizeAtLeast('.program-title', 16);
-  await expectFontSizeAtLeast('.program-description', 13);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expectFontSizeAtLeast('.work-copy p', 14);
-  await expectFontSizeAtLeast('.program-description', 13);
-  await expect(page.locator('[data-selected-work]')).toHaveCount(2);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-  expect(overflow).toBe(false);
-});
-
-test('site typography hierarchy distinguishes headings, supporting copy, and metadata', async ({ page }) => {
-  const fontSize = async (selector: string) => page.locator(selector).first().evaluate((element) => (
-    Number.parseFloat(getComputedStyle(element).fontSize)
-  ));
-
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/');
-
-  const sectionTitle = await fontSize('.selected-work h2');
-  const workTitle = await fontSize('.work-copy h3');
-  const workSummary = await fontSize('.work-copy p');
-  const programTitle = await fontSize('.program-title');
-  const programDescription = await fontSize('.program-description');
-  expect(sectionTitle).toBeGreaterThanOrEqual(26);
-  expect(workTitle).toBeGreaterThanOrEqual(20);
-  expect(workSummary).toBeGreaterThanOrEqual(14);
-  expect(programTitle).toBeGreaterThanOrEqual(16);
-  expect(programDescription).toBeGreaterThanOrEqual(13);
-  /* unified scale: section titles and entry titles share the 32px step */
-  expect(Math.abs(sectionTitle - workTitle)).toBeLessThanOrEqual(1);
-  const sectionTitleWeight = await page.locator('.selected-work h2').first().evaluate((element) => (
-    Number.parseInt(getComputedStyle(element).fontWeight, 10)
-  ));
-  const workTitleWeight = await page.locator('.work-copy h3').first().evaluate((element) => (
-    Number.parseInt(getComputedStyle(element).fontWeight, 10)
-  ));
-  expect(sectionTitleWeight).toBeGreaterThanOrEqual(workTitleWeight);
-  expect(await fontSize('.desktop-nav a')).toBeGreaterThanOrEqual(12);
-
-  await page.goto('/models/');
-  expect(await fontSize('.content-card h2')).toBeGreaterThanOrEqual(24);
-  expect(await fontSize('.content-card .card-copy > p')).toBeGreaterThanOrEqual(15);
-  expect(await fontSize('.card-meta')).toBeGreaterThanOrEqual(11);
-
-  await page.goto('/models/llada-2-2/');
-  expect(await fontSize('.content-summary')).toBeGreaterThanOrEqual(18);
-  expect(await fontSize('.prose')).toBeGreaterThanOrEqual(17);
-
-  await page.goto('/about/');
-  expect(await fontSize('.button')).toBeGreaterThanOrEqual(12);
-  expect(await fontSize('.about-copy > p')).toBeGreaterThanOrEqual(14);
-});
-
-test('editorial type roles use loaded self-hosted fonts and restrained spacing', async ({ page }) => {
-  await page.goto('/');
-
-  const metrics = await page.evaluate(async () => {
-    await document.fonts.ready;
-    const style = (selector: string) => getComputedStyle(document.querySelector<HTMLElement>(selector)!);
-    const ratio = (value: string, fontSize: string) => Number.parseFloat(value) / Number.parseFloat(fontSize);
-    const firstFamily = (value: string) => value.split(',')[0]!.trim().replaceAll('"', '');
-    const families = [...document.fonts].map((face) => face.family.replaceAll('"', ''));
-    const body = style('body');
-    const heading = style('.hero-copy h1');
-    const metadata = style('.hero-kicker');
-    const fontResources = performance.getEntriesByType('resource')
-      .map((entry) => entry.name)
-      .filter((name) => /\.(?:woff2?|ttf)(?:\?|$)/.test(name));
-
-    return {
-      families,
-      bodyFamily: firstFamily(body.fontFamily),
-      headingFamily: firstFamily(heading.fontFamily),
-      metadataFamily: firstFamily(metadata.fontFamily),
-      bodyLeading: ratio(body.lineHeight, body.fontSize),
-      metadataTracking: ratio(metadata.letterSpacing, metadata.fontSize),
-      heroTracking: ratio(heading.letterSpacing, heading.fontSize),
-      fontSynthesis: body.fontSynthesis,
-      fontResources,
-      origin: location.origin,
-    };
-  });
-
-  expect(metrics.families).toContain('Inter Variable');
-  expect(metrics.families).toContain('Source Serif 4 Variable');
-  expect(metrics.families).toContain('IBM Plex Mono');
-  expect(metrics.bodyFamily).toBe('Inter Variable');
-  expect(metrics.headingFamily).toBe('Source Serif 4 Variable');
-  expect(metrics.metadataFamily).toBe('IBM Plex Mono');
-  expect(metrics.bodyLeading).toBeGreaterThanOrEqual(1.55);
-  expect(metrics.bodyLeading).toBeLessThanOrEqual(1.7);
-  expect(metrics.metadataTracking).toBeLessThanOrEqual(0.065);
-  expect(metrics.heroTracking).toBeGreaterThanOrEqual(-0.045);
-  expect(metrics.fontSynthesis).toBe('none');
-  expect(metrics.fontResources.length).toBeGreaterThanOrEqual(3);
-  expect(metrics.fontResources.every((url) => new URL(url).origin === metrics.origin)).toBe(true);
-});
-
-test('homepage presents restrained selected work and program navigation', async ({ page }) => {
-  await page.goto('/');
-
-  await expect(page.getByText(
-    'LLaDA is a family of diffusion language models exploring how language and multimodal intelligence emerge through iterative denoising rather than autoregressive prediction.',
-    { exact: true },
-  )).toBeVisible();
-  const selectedWork = page.getByRole('region', { name: 'Recent publications' });
-  await expect(selectedWork.locator('[data-selected-work]')).toHaveCount(2);
-  await expect(selectedWork.getByText('Technical Report', { exact: true })).toBeVisible();
-  await expect(selectedWork.getByText('arXiv', { exact: true })).toBeVisible();
-  await expect(page.getByText('Explore', { exact: true })).toBeVisible();
-  await expect(page.getByText('Open checkpoints and release details.', { exact: true })).toBeVisible();
-  await expect(page.getByText('Methods, results, and technical reports.', { exact: true })).toBeVisible();
-});
-
-test('selected work keeps its internal rules without a second heavy section rule', async ({ page }) => {
-  await page.goto('/');
-
-  const rules = await page.evaluate(() => {
-    const section = document.querySelector('.selected-work');
-    const header = section?.querySelector('.section-header');
-    const rows = [...(section?.querySelectorAll('li') ?? [])];
-    const links = [...(section?.querySelectorAll<HTMLElement>('[data-selected-work]') ?? [])];
-    const program = document.querySelector('.program-nav');
-    const programHeading = program?.querySelector('h2');
-    if (!header || rows.length < 2 || links.length < 2 || !program || !programHeading) {
-      throw new Error('Homepage section structure is incomplete.');
-    }
-
-    return {
-      headerRule: getComputedStyle(header).borderBottomWidth,
-      internalRule: getComputedStyle(rows[0]).borderBottomWidth,
-      trailingRule: getComputedStyle(rows.at(-1)!).borderBottomWidth,
-      programRule: getComputedStyle(program).borderTopWidth,
-      sectionGap: programHeading.getBoundingClientRect().top - links.at(-1)!.getBoundingClientRect().bottom,
-    };
-  });
-
-  expect(rules.headerRule).toBe('1px');
-  expect(rules.internalRule).toBe('1px');
-  expect(rules.trailingRule).toBe('0px');
-  expect(rules.programRule).toBe('0px');
-  expect(rules.sectionGap).toBeGreaterThanOrEqual(64);
-  expect(rules.sectionGap).toBeLessThanOrEqual(128);
-});
-
-test('homepage content uses contribution-first copy', async ({ page }) => {
-  await page.goto('/');
-
-  const selectedWork = page.locator('[data-selected-work]');
-  await expect(selectedWork.nth(0).getByText(
-    'Enables agentic diffusion generation via Levenshtein editing',
-  )).toBeVisible();
-  await expect(selectedWork.nth(1).getByText(
-    'A unified multimodal diffusion model that integrates visual understanding',
-  )).toBeVisible();
-
+test('paper archive uses contribution-first copy', async ({ page }) => {
   await page.goto('/papers/');
   await expect(page.getByText(
     'Introduces token editing to accelerate text diffusion',
@@ -286,61 +85,70 @@ test('homepage content uses contribution-first copy', async ({ page }) => {
   )).toBeVisible();
 });
 
-test('homepage selected-work summaries remain intact at narrow desktop widths', async ({ page }) => {
-  await page.setViewportSize({ width: 901, height: 900 });
-  await page.goto('/');
-
-  const summaries = page.locator('[data-selected-work] .work-copy p');
-  await expect(summaries).toHaveCount(2);
-  for (let index = 0; index < 2; index += 1) {
-    const summary = summaries.nth(index);
-    const fullyVisible = await summary.evaluate((element) => (
-      element.scrollHeight <= element.clientHeight + 1
-    ));
-    const dimensions = await summary.evaluate((element) => ({
-      clientHeight: element.clientHeight,
-      scrollHeight: element.scrollHeight,
-    }));
-    expect.soft(
-      fullyVisible,
-      `selected-work summary ${index + 1} is not fully visible (${dimensions.scrollHeight}px > ${dimensions.clientHeight}px)`,
-    ).toBe(true);
+test('latest research covers load in two desktop columns and a mobile stack', async ({ page }) => {
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const cards = page.locator('.updates li');
+    expect(await cards.count()).toBeGreaterThanOrEqual(2);
+    for (const card of await cards.all()) {
+      const cover = card.locator('img');
+      await cover.scrollIntoViewIfNeeded();
+      await expect(cover).toBeVisible();
+      await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+      await expect(card.getByRole('heading')).toBeVisible();
+      await expect(card.locator('p')).toBeVisible();
+    }
+    const boxes = await cards.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
+    const [first, second] = boxes;
+    if (width === 1440) {
+      expect(second.left).toBeGreaterThanOrEqual(first.right - 1);
+      expect(second.top).toBeCloseTo(first.top, 0);
+    } else {
+      expect(second.left).toBeCloseTo(first.left, 0);
+      expect(second.top).toBeGreaterThanOrEqual(first.bottom - 1);
+    }
+    for (const box of boxes) {
+      expect(box.right).toBeLessThanOrEqual(width + 1);
+    }
   }
 });
 
-test('selected-work links reveal their directional cue on keyboard focus', async ({ page }) => {
+test('research index filters with the keyboard and restores both collections', async ({ page }) => {
   await page.goto('/');
+  const filters = page.locator('form.index-filters');
+  const all = filters.getByRole('radio', { name: 'All', exact: true });
+  const models = filters.getByRole('radio', { name: 'Models', exact: true });
+  const publications = filters.getByRole('radio', { name: 'Publications', exact: true });
+  const modelRows = page.locator('li[data-kind="Models"]:visible');
+  const paperRows = page.locator('li[data-kind="Publications"]:visible');
+  await expect(all).toBeChecked();
+  const modelCount = await modelRows.count();
+  const paperCount = await paperRows.count();
+  expect(modelCount).toBeGreaterThan(0);
+  expect(paperCount).toBeGreaterThan(0);
 
-  const selectedLink = page.locator('[data-selected-work]').first();
-  const ink = await page.locator('body').evaluate((element) => getComputedStyle(element).color);
-  await selectedLink.focus();
-  await expect(selectedLink.locator('.work-arrow')).toHaveCSS('color', ink);
+  await all.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(models).toBeFocused();
+  await expect(models).toBeChecked();
+  await expect(modelRows).toHaveCount(modelCount);
+  await expect(paperRows).toHaveCount(0);
+
+  await page.keyboard.press('ArrowRight');
+  await expect(publications).toBeChecked();
+  await expect(modelRows).toHaveCount(0);
+  await expect(paperRows).toHaveCount(paperCount);
+
+  await page.keyboard.press('ArrowLeft');
+  await expect(models).toBeChecked();
+  await page.keyboard.press('ArrowLeft');
+  await expect(all).toBeChecked();
+  await expect(modelRows).toHaveCount(modelCount);
+  await expect(paperRows).toHaveCount(paperCount);
 });
 
-test('selected work uses flat ruled rows', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/');
-
-  const rows = page.locator('.selected-work li');
-  await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toHaveCSS('border-bottom-width', '1px');
-  await expect(page.locator('[data-selected-work]').first()).toHaveCSS('border-radius', '0px');
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-  expect(overflow).toBe(false);
-});
-
-test('homepage uses the light contemporary journal theme', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(page.locator('body')).toHaveCSS('color', 'rgb(23, 25, 28)');
-  await expect(page.locator('#hero-title')).toHaveCSS('color', 'rgb(23, 25, 28)');
-  await expect(page.locator('[data-selected-work]').first()).toHaveCSS('border-radius', '0px');
-});
-
-test('primary navigation uses journal labels without changing route paths', async ({ page, isMobile }) => {
+test('primary navigation exposes the archives and research repository', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) {
     await page.getByLabel('Open navigation').click();
@@ -350,6 +158,9 @@ test('primary navigation uses journal labels without changing route paths', asyn
     name: isMobile ? 'Mobile navigation' : 'Primary navigation',
   });
   await expect(navigation.getByRole('link', { name: 'Publications', exact: true })).toHaveAttribute('href', '/papers/');
+  const repository = 'https://github.com/inclusionAI/LLaDA-Research';
+  await expect(navigation.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', repository);
+  await expect(page.locator('footer').getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', repository);
   await expect(navigation.getByRole('link', { name: 'Papers', exact: true })).toHaveCount(0);
   await expect(navigation.getByRole('link', { name: 'Blog', exact: true })).toHaveAttribute('href', '/blog/');
 });
@@ -361,20 +172,37 @@ test('publication labels are consistent across recovery pages', async ({ page })
   await expect(recovery.getByRole('link', { name: 'Blog', exact: true })).toHaveAttribute('href', '/blog/');
 });
 
-test('mobile menu is a flat light surface', async ({ page, isMobile }) => {
+test('mobile navigation opens and closes without obscuring the page afterwards', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile layout assertion');
   await page.goto('/');
-  await page.getByLabel('Open navigation').click();
+  const toggle = page.getByLabel('Open navigation');
+  await toggle.click();
+  const menu = page.getByRole('navigation', { name: 'Mobile navigation' });
+  const models = menu.getByRole('link', { name: 'Models', exact: true });
+  await expect(models).toBeVisible();
+  expect(await models.evaluate(link => parseFloat(getComputedStyle(link).fontSize))).toBeGreaterThanOrEqual(18);
+  await expect(menu.locator('[aria-current="page"]')).toHaveText('Research');
+  await page.getByLabel('Close navigation').click();
+  await expect(menu).toBeHidden();
 
-  const menu = page.locator('.mobile-menu');
-  await expect(menu).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(menu).toHaveCSS('box-shadow', 'none');
+  await toggle.click();
+  await models.focus();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+  const currentUrl = page.url();
+  const bounds = await menu.boundingBox();
+  await page.touchscreen.tap(100, Math.ceil(bounds!.y + bounds!.height + 30));
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(currentUrl);
 });
 
 test('mobile archive cards reserve the full row for readable copy', async ({ page }) => {
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ['/papers/', '/models/']) {
+    for (const path of ['/papers/', '/models/', '/blog/']) {
       await page.goto(path);
       const card = page.locator('.content-card').first();
       const copy = card.locator('.card-copy');
@@ -417,7 +245,7 @@ test('related research spans the full desktop detail grid', async ({ page }) => 
   expect(relatedBox!.width).toBeGreaterThanOrEqual(proseBox!.width * 0.9);
 });
 
-test('detail editorial hierarchy keeps long-form reading roles distinct', async ({ page }) => {
+test('detail pages keep titles, summaries and body copy distinct', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/papers/llada-2-0/');
 
@@ -427,14 +255,12 @@ test('detail editorial hierarchy keeps long-form reading roles distinct', async 
     const lineRatio = (selector: string) => (
       Number.parseFloat(style(selector).lineHeight) / Number.parseFloat(style(selector).fontSize)
     );
-    const title = style('.content-header h1');
 
     return {
       title: size('.content-header h1'),
       summary: size('.content-summary'),
       prose: size('.prose'),
       metadata: size('.content-meta'),
-      titleTracking: Math.abs(Number.parseFloat(title.letterSpacing) / Number.parseFloat(title.fontSize)),
       summaryLineRatio: lineRatio('.content-summary'),
       proseMeasure: document.querySelector<HTMLElement>('.prose')!.getBoundingClientRect().width,
       resourceHeight: document.querySelector<HTMLElement>('.resource-link')!.getBoundingClientRect().height,
@@ -445,13 +271,12 @@ test('detail editorial hierarchy keeps long-form reading roles distinct', async 
   expect(metrics.summary).toBeGreaterThan(metrics.prose);
   expect(metrics.prose).toBeGreaterThanOrEqual(16);
   expect(metrics.metadata).toBeGreaterThanOrEqual(12);
-  expect(metrics.titleTracking).toBeLessThanOrEqual(0.04);
-  expect(metrics.summaryLineRatio).toBeGreaterThanOrEqual(1.7);
-  expect(metrics.proseMeasure).toBeLessThanOrEqual(704);
+  expect(metrics.summaryLineRatio).toBeGreaterThanOrEqual(1.4);
+  expect(metrics.proseMeasure).toBeLessThanOrEqual(800);
   expect(metrics.resourceHeight).toBeGreaterThanOrEqual(44);
 });
 
-test('long detail titles keep an editorial measure on mobile', async ({ page }) => {
+test('long detail titles wrap within the viewport on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/papers/llada-2-2/');
 
@@ -462,11 +287,13 @@ test('long detail titles keep an editorial measure on mobile', async ({ page }) 
     return {
       fontSize: Number.parseFloat(style.fontSize),
       lineCount: box.height / lineHeight,
+      fitsViewport: element.scrollWidth <= element.clientWidth + 1 && box.right <= document.documentElement.clientWidth + 1,
     };
   });
 
   expect(title.fontSize).toBeGreaterThanOrEqual(20);
-  expect(title.lineCount).toBeLessThanOrEqual(6);
+  expect(title.lineCount).toBeGreaterThan(1);
+  expect(title.fitsViewport).toBe(true);
 });
 
 test('brand links meet the global touch-target minimum', async ({ page }) => {
@@ -525,99 +352,22 @@ test('citation live status meets WCAG AA contrast', async ({ page }) => {
   expect(contrast).toBeGreaterThanOrEqual(4.5);
 });
 
-test('program navigation uses two desktop columns and two mobile rows', async ({ page, isMobile }) => {
-  await page.goto('/');
-  const entries = page.locator('[data-program-link]');
-  await expect(entries).toHaveCount(2);
-  const boxes = await Promise.all(Array.from({ length: 2 }, (_, index) => entries.nth(index).boundingBox()));
-  expect(boxes.every(Boolean)).toBe(true);
-
-  if (isMobile) {
-    expect(boxes[0]!.y).toBeLessThan(boxes[1]!.y);
-    expect(Math.abs(boxes[0]!.x - boxes[1]!.x)).toBeLessThan(2);
-  } else {
-    expect(Math.abs(boxes[0]!.y - boxes[1]!.y)).toBeLessThan(2);
-    expect(boxes[0]!.x).toBeLessThan(boxes[1]!.x);
+test('research archives keep titles and summaries readable at desktop and mobile widths', async ({ page }) => {
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/models/', '/papers/', '/blog/']) {
+      await page.goto(path);
+      const card = page.locator('[data-filter-card]').first();
+      const title = card.getByRole('heading', { level: 2 });
+      const summary = card.locator('p').first();
+      const size = (node: Element) => parseFloat(getComputedStyle(node).fontSize);
+      const titleSize = await title.evaluate(size);
+      const summarySize = await summary.evaluate(size);
+      expect(titleSize, path).toBeGreaterThan(summarySize);
+      expect(summarySize, path).toBeGreaterThanOrEqual(14);
+      await expect(card.locator('time'), path).toBeVisible();
+    }
   }
-
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-  expect(overflow).toBe(false);
-});
-
-test('homepage editorial hierarchy separates labels, sections, entries, and supporting copy', async ({ page }) => {
-  await page.goto('/');
-
-  const metrics = await page.evaluate(() => {
-    const size = (selector: string) => Number.parseFloat(
-      getComputedStyle(document.querySelector<HTMLElement>(selector)!).fontSize,
-    );
-    const tracking = (selector: string) => {
-      const style = getComputedStyle(document.querySelector<HTMLElement>(selector)!);
-      return Number.parseFloat(style.letterSpacing) / Number.parseFloat(style.fontSize);
-    };
-
-    return {
-      hero: size('.hero-copy h1'),
-      heroSummary: size('.hero-summary'),
-      heroKicker: size('.hero-kicker'),
-      heroKickerTracking: tracking('.hero-kicker'),
-      section: size('.selected-work h2'),
-      item: size('.selected-work h3'),
-      summary: size('.selected-work .work-copy p'),
-      metadata: size('.selected-work .work-meta'),
-      programTitle: size('.program-title'),
-      programDescription: size('.program-description'),
-    };
-  });
-
-  expect(metrics.hero).toBeGreaterThan(metrics.section);
-  /* unified scale: section title and entry title share the same step */
-  expect(Math.abs(metrics.section - metrics.item)).toBeLessThanOrEqual(1);
-  expect(metrics.item).toBeGreaterThan(metrics.summary);
-  expect(metrics.summary).toBeGreaterThan(metrics.metadata);
-  expect(metrics.heroSummary).toBeGreaterThan(metrics.heroKicker);
-  expect(metrics.heroKicker).toBeGreaterThanOrEqual(12);
-  expect(metrics.heroKickerTracking).toBeLessThanOrEqual(0.1);
-  expect(metrics.programTitle).toBeGreaterThan(metrics.programDescription);
-});
-
-test('supporting pages share the light visual system', async ({ page }) => {
-  for (const path of ['/models/', '/papers/', '/blog/', '/about/', '/404.html']) {
-    await page.goto(path);
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    await expect(page.locator('body')).toHaveCSS('color', 'rgb(23, 25, 28)');
-  }
-});
-
-test('editorial type roles and touch targets follow the shared system', async ({ page }) => {
-  await page.goto('/models/');
-
-  const metrics = await page.evaluate(() => {
-    const root = getComputedStyle(document.documentElement);
-    const body = getComputedStyle(document.body);
-    const title = getComputedStyle(document.querySelector<HTMLElement>('.content-card h2')!);
-    const summary = getComputedStyle(document.querySelector<HTMLElement>('.content-card .card-copy > p')!);
-    const metadata = getComputedStyle(document.querySelector<HTMLElement>('.card-meta')!);
-
-    return {
-      bodySize: Number.parseFloat(body.fontSize),
-      titleSize: Number.parseFloat(title.fontSize),
-      summarySize: Number.parseFloat(summary.fontSize),
-      metadataSize: Number.parseFloat(metadata.fontSize),
-      metadataTracking: Number.parseFloat(metadata.letterSpacing) / Number.parseFloat(metadata.fontSize),
-      textBodyToken: root.getPropertyValue('--text-body').trim(),
-      spaceSixToken: root.getPropertyValue('--space-6').trim(),
-      mobileHeroToken: root.getPropertyValue('--text-hero-mobile').trim(),
-    };
-  });
-
-  expect(metrics.bodySize).toBeGreaterThanOrEqual(16);
-  expect(metrics.titleSize).toBeGreaterThan(metrics.summarySize);
-  expect(metrics.metadataSize).toBeGreaterThanOrEqual(12);
-  expect(metrics.metadataTracking).toBeLessThanOrEqual(0.1);
-  expect(metrics.textBodyToken).toBe('1rem');
-  expect(metrics.spaceSixToken).toBe('3rem');
-  expect(metrics.mobileHeroToken).toBe('clamp(2rem, 9vw, 2.75rem)');
 });
 
 test('primary content routes are reachable', async ({ page }) => {

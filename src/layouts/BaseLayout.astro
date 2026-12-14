@@ -1,6 +1,5 @@
 ---
 import '@fontsource-variable/inter/wght.css';
-import '@fontsource-variable/source-serif-4/wght.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/global.css';
@@ -22,6 +21,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const base = import.meta.env.BASE_URL;
 const pageTitle = title === 'LLaDA' || title.includes('LLaDA —') ? title : `${title} — LLaDA`;
 const local = (path = '') => withBase(base, path);
+const researchRepository = 'https://github.com/inclusionAI/LLaDA-Research';
+const sections = [
+  { label: 'Research', path: '' },
+  { label: 'Models', path: 'models/' },
+  { label: 'Publications', path: 'papers/' },
+  { label: 'Blog', path: 'blog/' },
+  { label: 'About', path: 'about/' },
+];
+const current = (path: string) => {
+  const href = local(path).replace(/\/$/, '');
+  const here = Astro.url.pathname.replace(/\/$/, '');
+  if (here === href) return 'page';
+  if (path && here.startsWith(href + '/')) return 'location';
+  return undefined;
+};
 const favicon = 'https://www.inclusion-ai.org/img/favicon.png';
 const openGraphImage = image ? new URL(resolveAssetUrl(base, image), Astro.site).toString() : undefined;
 ---
@@ -52,20 +66,19 @@ const openGraphImage = image ? new URL(resolveAssetUrl(base, image), Astro.site)
           <img class="brand-logo" data-brand-logo src={local('llada-logo-black.svg')} alt="" width="1048" height="336" />
         </a>
         <nav class="desktop-nav" aria-label="Primary navigation">
-          <a href={local('models/')}>Models</a>
-          <a href={local('papers/')}>Publications</a>
-          <a href={local('blog/')}>Blog</a>
-          <a href={local('about/')}>About</a>
-          <a href="https://github.com/inclusionAI/LLaDA2.X" target="_blank" rel="noreferrer">GitHub <span class="external-arrow">↗</span></a>
+          {sections.map(({ label, path }) => (
+            <a href={local(path)} aria-current={current(path)}>{label}</a>
+          ))}
+          <a class="repo-link" href={researchRepository} target="_blank" rel="noreferrer">GitHub <span class="external-arrow">↗</span></a>
         </nav>
-        <details class="mobile-nav">
-          <summary aria-label="Open navigation">☰</summary>
+        <details class="mobile-nav" data-mobile-nav>
+          <summary aria-label="Open navigation"><span aria-hidden="true" class="menu-icon"></span></summary>
+          <button class="menu-dismiss" type="button" tabindex="-1" aria-label="Dismiss navigation"></button>
           <nav class="mobile-menu" aria-label="Mobile navigation">
-            <a href={local('models/')}>Models</a>
-            <a href={local('papers/')}>Publications</a>
-            <a href={local('blog/')}>Blog</a>
-            <a href={local('about/')}>About</a>
-            <a href="https://github.com/inclusionAI/LLaDA2.X" target="_blank" rel="noreferrer">GitHub ↗</a>
+            {sections.map(({ label, path }) => (
+              <a href={local(path)} aria-current={current(path)}>{label}</a>
+            ))}
+            <a class="repo-link" href={researchRepository} target="_blank" rel="noreferrer">GitHub <span class="external-arrow" aria-hidden="true">↗</span></a>
           </nav>
         </details>
       </div>
@@ -77,7 +90,7 @@ const openGraphImage = image ? new URL(resolveAssetUrl(base, image), Astro.site)
           <img class="brand-logo" data-brand-logo src={local('llada-logo-black.svg')} alt="" width="1048" height="336" />
         </a>
         <nav class="footer-nav" aria-label="Research links">
-          <a href="https://github.com/inclusionAI" target="_blank" rel="noreferrer">GitHub</a>
+          <a href={researchRepository} target="_blank" rel="noreferrer">GitHub</a>
           <a href="https://huggingface.co/inclusionAI" target="_blank" rel="noreferrer">Hugging Face</a>
           <a href="https://www.modelscope.cn/organization/inclusionAI" target="_blank" rel="noreferrer">ModelScope</a>
           <a href="https://www.inclusion-ai.org/" target="_blank" rel="noreferrer">InclusionAI</a>
@@ -85,5 +98,34 @@ const openGraphImage = image ? new URL(resolveAssetUrl(base, image), Astro.site)
         <small>© 2026 InclusionAI</small>
       </div>
     </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+      const toggle = menu?.querySelector('summary');
+      if (menu && toggle) {
+        menu.addEventListener('toggle', () => {
+          toggle.setAttribute('aria-label', menu.open ? 'Close navigation' : 'Open navigation');
+        });
+        menu.querySelector('.menu-dismiss')?.addEventListener('click', () => {
+          menu.open = false;
+          toggle.focus({ preventScroll: true });
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && menu.open) {
+            menu.open = false;
+            toggle.focus();
+          }
+        });
+        document.addEventListener('click', (event) => {
+          if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+        });
+        document.addEventListener('focusin', (event) => {
+          if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+        });
+        window.matchMedia('(min-width: 801px)').addEventListener('change', (event) => {
+          if (event.matches) menu.open = false;
+        });
+        window.addEventListener('pageshow', () => { menu.open = false; });
+      }
+    </script>
   </body>
 </html>

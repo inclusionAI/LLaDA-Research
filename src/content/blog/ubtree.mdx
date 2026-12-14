@@ -1,0 +1,17 @@
+---
+title: "UBTree"
+date: 2026-09-30
+summary: "UBTree drafts several possible token sequences in parallel so a language model can check them in a single pass."
+tags: ["language", "speculative decoding"]
+draft: false
+category: "Research"
+cover: "research/ubtree.webp"
+links:
+  project: "https://www.inclusion-ai.org/ubtree/"
+  paper: "https://arxiv.org/abs/2609.39972"
+  code: "https://github.com/inclusionAI/ubtree"
+---
+
+In speculative decoding, a small model proposes tokens for a larger model to verify. UBTree arranges those proposals in a tree. At each branch, it scores pairs of adjacent tokens to account for how one choice changes the likelihood of the next.
+
+The [project page](https://www.inclusion-ai.org/ubtree/) illustrates how the tree is built and reports how many proposed tokens the verifier accepts across coding and reasoning tasks.

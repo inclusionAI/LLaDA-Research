@@ -17,7 +17,6 @@ const {
   summary,
   date,
   updatedDate,
-  tags = [],
   authors = [],
   participants = [],
 } = Astro.props;
@@ -25,20 +24,21 @@ const formatDate = (value: Date) => value.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
+  timeZone: 'UTC',
 });
 ---
 
 <BaseLayout title={title} description={summary}>
   <article>
     <header class="content-header shell">
-      <h1>{title}</h1>
-      <p class="content-summary">{summary}</p>
       <div class="content-meta">
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
         {updatedDate && <span>Updated {formatDate(updatedDate)}</span>}
         {authors.length > 0 && <span>{authors.join(', ')}</span>}
         {participants.length > 0 && <span>Research with {participants.join(', ')}</span>}
       </div>
+      <h1>{title}</h1>
+      <p class="content-summary">{summary}</p>
     </header>
     <div class="content-body shell">
       <aside class="content-aside"><slot name="aside" /></aside>

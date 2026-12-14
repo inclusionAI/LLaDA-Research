@@ -14,21 +14,21 @@ interface Props {
 }
 
 const { href, title, summary, date, tags, meta = 'Research', cover, links } = Astro.props;
-const formattedDate = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const formattedDate = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const resolvedCover = cover ? resolveAssetUrl(import.meta.env.BASE_URL, cover) : undefined;
 ---
 
-<article class="content-card" data-filter-card data-title={title.toLowerCase()} data-tags={JSON.stringify(tags.map((tag) => tag.toLowerCase()))}>
+<article class:list={['content-card', { 'with-cover': resolvedCover }]} data-filter-card data-title={title.toLowerCase()} data-tags={JSON.stringify(tags.map((tag) => tag.toLowerCase()))}>
   {resolvedCover && (
-    <div class="card-art" aria-hidden="true">
-      <img src={resolvedCover} alt="" width="420" height="300" loading="lazy" />
-    </div>
+    <a class="card-art" href={href} tabindex="-1" aria-hidden="true">
+      <img src={resolvedCover} alt="" width="480" height="270" loading="lazy" />
+    </a>
   )}
+  <div class="card-meta">
+    <time datetime={date.toISOString()}>{formattedDate}</time>
+    <span>{meta}</span>
+  </div>
   <div class="card-copy">
-    <div class="card-meta">
-      <span>{meta}</span>
-      <time datetime={date.toISOString()}>{formattedDate}</time>
-    </div>
     <h2><a href={href}>{title}</a></h2>
     <p>{summary}</p>
     <div class="card-links">
@@ -40,91 +40,38 @@ const resolvedCover = cover ? resolveAssetUrl(import.meta.env.BASE_URL, cover) :
 <style>
   .content-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    overflow: hidden;
+    grid-template-columns: minmax(8.5rem, 0.38fr) minmax(0, 2fr);
+    column-gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: first baseline;
+    padding-block: clamp(1.4rem, 2.7vw, 2.25rem);
     border-top: 1px solid var(--line);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    transition: border-color 180ms ease;
   }
 
-  .content-card:first-child { border-top: 0; }
+  .card-meta { display: grid; gap: 0.3rem; color: var(--muted); font-size: var(--text-small); line-height: 1.45; }
+  .card-meta time { color: var(--ink); font-weight: 520; }
+  .card-copy { min-width: 0; }
+  h2 { max-width: 46ch; margin: 0; font-size: clamp(1.35rem, 1.85vw, 1.7rem); font-weight: 550; line-height: 1.25; letter-spacing: -0.025em; overflow-wrap: break-word; }
+  h2 a { display: inline-flex; align-items: center; min-width: var(--control-size); min-height: var(--control-size); }
+  h2 a:hover, h2 a:focus-visible { color: var(--accent); }
+  p { max-width: 65ch; margin: 0.4rem 0 0; color: var(--muted); font-size: var(--text-body); line-height: 1.6; }
+  .card-links { margin-top: 0.35rem; }
 
-  .content-card:hover { border-color: var(--line-strong); }
-
-  .card-art {
-    position: relative;
-    display: block;
-    max-height: 13rem;
-    margin-top: var(--space-3);
-    background: var(--surface);
+  .with-cover {
+    grid-template-columns: minmax(12rem, 0.85fr) minmax(0, 2fr);
+    grid-template-areas: "art meta" "art copy";
+    align-items: start;
+    align-content: start;
   }
+  .with-cover .card-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-self: end; padding-bottom: 0.45rem; }
+  .with-cover .card-copy { grid-area: copy; }
+  .card-art { grid-area: art; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; background: var(--surface); border-radius: 0.6rem; }
+  .card-art img { width: 100%; height: 100%; object-fit: contain; }
 
-  .card-art img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .card-copy {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: clamp(var(--space-3), 3vw, var(--space-4)) 0;
-  }
-
-  .card-meta {
-    display: flex;
-    gap: 1rem;
-    justify-content: space-between;
-    color: var(--muted);
-    font-size: var(--type-meta);
-    font-family: var(--font-mono);
-    font-weight: 500;
-    line-height: var(--leading-meta);
-    letter-spacing: var(--tracking-meta);
-    text-transform: uppercase;
-  }
-
-  .card-meta span {
-    color: var(--ink-soft);
-  }
-
-  h2 {
-    max-width: 40ch;
-    margin: var(--space-1) 0 var(--space-1);
-    font-size: var(--text-title-md);
-    font-weight: 500;
-    line-height: var(--leading-title-md);
-    letter-spacing: var(--tracking-title);
-    overflow-wrap: break-word;
-  }
-
-  h2 a:hover {
-    color: var(--accent);
-  }
-
-  h2 a {
-    display: inline-flex;
-    align-items: center;
-    min-width: var(--control-size);
-    min-height: var(--control-size);
-  }
-
-  p {
-    max-width: 42rem;
-    margin: 0 0 var(--space-2);
-    color: var(--muted);
-    font-size: var(--type-body);
-    line-height: var(--leading-body);
-  }
-
-  .card-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
-    align-items: center;
-    margin-top: var(--space-1);
+  @media (max-width: 680px) {
+    .content-card { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; }
+    .with-cover { grid-template-areas: "art" "meta" "copy"; }
+    .with-cover .card-meta { padding: 0; }
+    .card-art { margin-bottom: 0.45rem; }
   }
 </style>

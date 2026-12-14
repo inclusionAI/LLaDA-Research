@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ContentCard from '../../components/ContentCard.astro';
+import '../../styles/archive.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { sortPublished } from '../../lib/content';
 import { withBase } from '../../lib/site-config';
@@ -11,6 +12,7 @@ const base = import.meta.env.BASE_URL;
 
 <BaseLayout title="Publications" description="Publications and technical reports from the LLaDA research family.">
   <div class="archive-page shell">
+    <h1>Publications</h1>
     <div class="archive-list">
       {entries.map((entry) => (
         <ContentCard

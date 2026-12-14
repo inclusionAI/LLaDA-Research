@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ContentCard from '../../components/ContentCard.astro';
+import '../../styles/archive.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { sortPublished } from '../../lib/content';
 import { withBase } from '../../lib/site-config';
@@ -11,6 +12,7 @@ const base = import.meta.env.BASE_URL;
 
 <BaseLayout title="Blog" description="Blog posts, engineering details, and perspectives on diffusion language and multimodal modeling.">
   <div class="archive-page shell">
+    <h1>Blog</h1>
     {entries.length > 0 ? (
       <div class="archive-list">
         {entries.map((entry) => (
@@ -27,37 +29,7 @@ const base = import.meta.env.BASE_URL;
         ))}
       </div>
     ) : (
-      <div class="blog-empty">
-        <h1>Blog</h1>
-        <p>Blog posts, engineering details, and perspectives on diffusion language and multimodal modeling.</p>
-        <p class="empty-hint">Posts are coming soon — this section will collect updates as the research program grows.</p>
-      </div>
+      <p>No posts have been published yet.</p>
     )}
   </div>
 </BaseLayout>
-
-<style>
-  .blog-empty {
-    padding-block: var(--space-6) var(--space-8);
-  }
-
-  h1 {
-    margin: 0 0 var(--space-1);
-    font-size: var(--text-title-md);
-    font-weight: 600;
-    line-height: var(--leading-title-md);
-    letter-spacing: var(--tracking-title);
-  }
-
-  .blog-empty > p {
-    max-width: 48rem;
-    margin: 0;
-    color: var(--muted);
-    font-size: var(--type-body);
-    line-height: var(--leading-body);
-  }
-
-  .empty-hint {
-    margin-top: var(--space-2) !important;
-  }
-</style>

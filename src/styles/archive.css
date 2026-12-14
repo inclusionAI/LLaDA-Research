@@ -1,0 +1,15 @@
+.archive-page.shell {
+  max-width: 68rem;
+  padding-block: clamp(2.75rem, 6vw, 5.5rem) clamp(2rem, 4vw, 4rem);
+}
+
+.archive-page > h1 {
+  margin: 0 0 clamp(2rem, 4vw, 3.5rem);
+  color: var(--ink);
+  font: 550 clamp(2.4rem, 4.5vw, 3.75rem)/1.08 var(--font-sans);
+  letter-spacing: -0.043em;
+}
+
+.archive-page .archive-list {
+  border-bottom: 1px solid var(--line);
+}

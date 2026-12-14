@@ -36,56 +36,27 @@ const available = definitions.filter(([key]) => Boolean(links[key]));
 )}
 
 <style>
-  .resource-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    align-items: center;
-  }
-
+  .resource-links { display: flex; flex-wrap: wrap; gap: 0.4rem 0.55rem; align-items: center; }
   .resource-link {
     display: inline-flex;
-    gap: var(--space-1);
+    gap: 0.35rem;
     align-items: center;
     min-height: var(--control-size);
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--line-strong);
+    min-width: var(--control-size);
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--line);
     border-radius: 999px;
-    background: transparent;
-    color: var(--ink-soft);
-    font-size: var(--type-label);
-    font-weight: 600;
-    line-height: var(--leading-label);
-    transition: border-color var(--motion-fast), transform var(--motion-fast), background var(--motion-fast);
-  }
-
-  .resource-link:hover {
-    border-color: var(--ink-soft);
-    background: var(--surface);
     color: var(--ink);
-    transform: translateY(-2px);
+    font-size: var(--text-small);
+    font-weight: 520;
+    line-height: 1.35;
+    transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
   }
-
-  .resource-link.primary {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper);
-  }
-
-  .compact .resource-link {
-    min-height: var(--control-size);
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--ink-soft);
-    font-size: var(--type-label);
-    font-weight: 600;
-    justify-content: center;
-  }
-
-  .compact .resource-link:hover {
-    color: var(--accent);
-    transform: none;
-  }
+  .resource-link.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .resource-link:hover, .resource-link:focus-visible { border-color: var(--accent); color: var(--accent); }
+  .resource-link.primary:hover, .resource-link.primary:focus-visible { background: var(--accent); color: var(--paper); }
+  .compact { gap: 0 1.05rem; }
+  .compact .resource-link { padding: 0; border: 0; border-radius: 0; color: var(--ink-soft); }
+  .external-arrow { font-size: 0.82em; }
+  .compact .resource-link:hover, .compact .resource-link:focus-visible { color: var(--accent); }
 </style>

@@ -53,36 +53,38 @@ const { citation } = Astro.props;
 
   h2 {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--type-label);
-    font-weight: 500;
-    line-height: var(--leading-label);
-    letter-spacing: var(--tracking-meta);
-    text-transform: uppercase;
+    color: var(--ink);
+    font: 550 var(--text-title-sm)/1.3 var(--font-sans);
+    letter-spacing: -0.025em;
   }
 
   button {
     min-height: var(--control-size);
-    padding: 0 var(--space-1);
-    border: 0;
-    background: transparent;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
     color: var(--ink-soft);
     cursor: pointer;
-    font-size: var(--type-label);
-    font-weight: 600;
+    font-size: var(--text-small);
+    font-weight: 520;
     line-height: var(--leading-label);
   }
+
+  button:hover, button:focus-visible { border-color: var(--accent); color: var(--accent); }
 
   pre {
     overflow-x: auto;
     margin: var(--space-1) 0 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--muted);
+    padding: var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    color: var(--ink-soft);
     font-size: var(--text-label);
     line-height: var(--leading-small);
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .copy-status {
