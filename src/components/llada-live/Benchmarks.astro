@@ -1,0 +1,144 @@
+---
+import { withBase } from '../../lib/site-config';
+
+// Match the two top-nine panels in the GitHub and Hugging Face release figure.
+// The report gives AA averages to three decimals. Use those reported averages,
+// since the four component scores are rounded separately.
+type Result = [name: string, score: number, group: 'closed' | 'open' | 'live'];
+interface Panel {
+  title: string;
+  benchmark: string;
+  unit: string;
+  maximum: number;
+  rows: Result[];
+}
+const panels: Panel[] = [
+  {
+    title: 'Conversational dynamics',
+    benchmark: 'Artificial Analysis Intelligence Index',
+    unit: 'out of 100',
+    maximum: 100,
+    rows: [
+      ['GPT-Live', 97.3, 'closed'],
+      ['Gemini3.8-Live', 96.1, 'closed'],
+      ['LLaDA3.0-Live', 94.3, 'live'],
+      ['GPT-Realtime', 93.9, 'closed'],
+      ['GPT-Realtime-2.1-mini', 91.7, 'closed'],
+      ['PersonaPlex', 91.0, 'open'],
+      ['GPT-4o-Realtime', 89.8, 'closed'],
+      ['AmphionLive 9B', 87.2, 'open'],
+      ['AmphionLive 4B', 86.8, 'open'],
+    ],
+  },
+  {
+    title: 'Task delegation',
+    benchmark: 'Full-Duplex-Bench v3',
+    unit: 'Pass@1',
+    maximum: 60,
+    rows: [
+      ['GPT-Realtime', 60.0, 'closed'],
+      ['GPT-Realtime-2 (xhigh)', 58.0, 'closed'],
+      ['Gemini 3.1 Flash Live Preview', 54.0, 'closed'],
+      ['LLaDA3.0-Live', 53.0, 'live'],
+      ['GPT-Realtime-2 (minimal)', 52.0, 'closed'],
+      ['AmphionLive 9B', 52.0, 'open'],
+      ['Moss-Live', 51.0, 'closed'],
+      ['Qwen3.5-Omni-Plus-Realtime', 50.0, 'closed'],
+      ['Duopra (DeepSeek)', 49.3, 'open'],
+    ],
+  },
+];
+const releaseFigure = withBase(import.meta.env.BASE_URL, 'research/llada3-live/duplex-benchmarks.png');
+---
+<figure class="duplex-scores" aria-label="Full-duplex benchmark results">
+  <div class="key">
+    <span class="closed">Closed-source models</span>
+    <span class="open">Open-source baselines</span>
+    <span class="live">LLaDA3.0-Live</span>
+  </div>
+  <div class="panels">
+    {panels.map(({title, benchmark, unit, maximum, rows}) => {
+      const format = (n: number) => n.toFixed(1) + (unit === 'Pass@1' ? '%' : '');
+      const live = rows.find(row => row[2] === 'live')!;
+      return (
+        <section aria-label={title}>
+          <div class="headline">
+            <strong>{title}</strong>
+            <b aria-label={'LLaDA3.0-Live '+format(live[1])}>{format(live[1])}</b>
+            <span>{benchmark}</span>
+            <span>{unit}</span>
+          </div>
+          <ol aria-label={benchmark+' scores'}>
+            {rows.map(([name, score, group]) => (
+              <li class={group}>
+                <span class:list={["model", {long: name.length > 25}]}>{name}</span>
+                <span class="bar" aria-hidden="true">
+                  <span style={{width: score / maximum * 100 + '%'}}></span>
+                </span>
+                <span class="value">{format(score)}</span>
+                <span class="visually-hidden">{group==='closed' ? 'Closed-source' : 'Open-source'}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    })}
+  </div>
+  <figcaption>
+    The top nine results on each benchmark. Higher scores are better. The three LLaDA3.0-Live backends tied on Pass@1 and share one bar.{' '}
+    <a href={releaseFigure} target="_blank" rel="noreferrer">Open the full benchmark figure</a>
+  </figcaption>
+</figure>
+
+<style>
+  .duplex-scores {color:#192b45}
+  .closed {--fill:#4c73b5}
+  .open {--fill:#43a169}
+  .live {--fill:#c94e50;font-weight:650}
+  .key {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35rem 1.45rem;
+    padding-bottom:.85rem;font-size:.8rem;line-height:1.4}
+  .key span {display:inline-flex;align-items:center;gap:.4rem}
+  .key span::before {content:"";width:.65rem;height:.65rem;border-radius:2px;background:var(--fill)}
+  .panels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid #afc5e3;padding:1.05rem 0}
+  section {min-width:0;container-type:inline-size}
+  section:first-child {padding-right:1rem}
+  section + section {padding-left:1rem;border-left:1px solid #dbe4ef}
+  .headline {display:grid;grid-template-columns:1fr auto;gap:.18rem .25rem;align-items:baseline;
+    line-height:1.25;font-size:.75rem;color:#536984;margin-bottom:.95rem}
+  .headline strong {font-size:1.02rem;color:#123969;font-weight:650;letter-spacing:-.02em}
+  .headline b {font-size:1.73rem;font-weight:650;color:#008455;letter-spacing:-.035em;line-height:1;}
+  .headline span:last-child {text-align:right}
+  ol {padding:0;margin:0;list-style:none}
+  ol li {display:grid;align-items:center;grid-template-columns:42% 1fr 2.1rem;gap:.42rem;
+    font-size:.79rem;line-height:1.22;min-height:1.77rem;padding:.22rem .2rem;margin:0!important}
+  section + section li {grid-template-columns:48.5% 1fr 2.72rem;font-size:.76rem}
+  .model {text-align:right;overflow-wrap:anywhere}
+  @container (min-width:346px) and (max-width:432px) {
+    .model.long {font-size:.735rem;letter-spacing:-.025em;}
+  }
+  .value {font-weight:620;font-variant-numeric:tabular-nums;text-align:right}
+  li.live {background:#fff0ef;border-radius:4px;color:#ad3038}
+  .bar {background:linear-gradient(to right,#dbe4ef 1px,transparent 1px) 0 0/25% 100%;height:100%;display:flex;align-items:center;}
+  section + section .bar {background-size:33.3333% 100%}
+  .bar span {display:block;height:.69rem;background:var(--fill);border-radius:0 1px 1px 0}
+  @media(max-width:800px) {
+    .panels {grid-template-columns:1fr;}
+    section:first-child {padding:0 0 1.2rem}
+    section + section {padding:1.1rem 0 0;border-left:0;border-top:1px solid #dbe4ef}
+    .key {font-size:.76rem;gap:.5rem .95rem}
+  }
+  @container (min-width:433px) {
+    ol li,section + section li {grid-template-columns:12.7rem 1fr 3.3rem;font-size:.86rem;min-height:2rem}
+    .headline strong {font-size:1.14rem}
+    .headline {font-size:.84rem}
+  }
+  @container (max-width:345px) {
+    .headline strong {font-size:.94rem}
+    .headline b {font-size:1.5rem}
+    .headline {font-size:.715rem}
+    ol li,section + section li {grid-template-columns:1fr 3rem;gap:.29rem .6rem;padding:.3rem .35rem;font-size:.8rem}
+    .model {text-align:left}
+    .bar {grid-column:1/-1;grid-row:2;height:.45rem;background:#f0f3f7}
+    .bar span {height:100%}
+  }
+</style>

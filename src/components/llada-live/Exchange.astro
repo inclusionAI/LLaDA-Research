@@ -1,0 +1,204 @@
+---
+import { withBase } from '../../lib/site-config';
+import peaks from './exchange.json';
+
+// The original, mixed soundtrack from 62.75s to 79.75s of the search demo.
+// Each column shows the 96.5th percentile of absolute amplitude over ~57 ms.
+const path = withBase(import.meta.env.BASE_URL, 'research/llada3-live/interruption.m4a');
+const waves = [0,1,2].map(zone => peaks.map((v,i)=>{
+  const sec = (i+.5) * 17 / peaks.length;
+  if ((sec >= 5.85 && sec < 9.93 ? 1 : sec >= 9.93 && sec < 11.32 ? 2 : 0) !== zone) return '';
+  const height = Math.max(1, v*.54);
+  return 'M'+(2*i+1)+','+(60-height).toFixed(1)+'v'+(2*height).toFixed(1);
+}).join(''));
+const toc = [
+  ['opening', 'The interruption'],
+  ['see-it-in-action', 'Demos'],
+  ['listening-while-speaking','Listening and speaking'],
+  ['what-keeps-running','Delegation'],
+  ['drafting-several-words-at-once','Self-speculation'],
+  ['full-duplex-benchmarks','Benchmarks'],
+  ['measuring-an-interruption','Interaction latency'],
+  ['try-it-yourself','Try it yourself'],
+];
+---
+<aside class="live-index">
+  <nav aria-label="On this page">
+    {toc.map(([id, label], i) => <a href={'#'+id} aria-current={i===0?'location':undefined}>{label}</a>)}
+  </nav>
+</aside>
+<figure class="exchange" id="opening" aria-label="A change of plan in seventeen seconds">
+  <div class="sound">
+    <div class="legend">
+      <span>LLaDA3.0-Live</span>
+      <span>User</span>
+      <button type="button" class="lang" aria-label="Switch captions to Chinese" lang="zh">中文</button>
+    </div>
+    <div class="wave">
+      <div class="mark" aria-hidden="true"><span>Interruption</span></div>
+      <svg aria-hidden="true" viewBox="0 0 600 120" preserveAspectRatio="none">
+        {waves.map((d,i)=><path d={d} stroke={['var(--voice)','var(--user)','#b3becf'][i]} stroke-width="1.37" stroke-linecap="round" />)}
+      </svg>
+      <span class="cursor" aria-hidden="true"></span>
+      <input aria-label="Seek within the exchange" type="range" min="0" max="17" value="0" step="0.01" />
+    </div>
+    <div class="controls" hidden>
+      <button class="play" aria-label="Play exchange" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true">
+          <path d="M6 3.8Q6 2.6 7.4 3.3L21 11.3Q22 12 21 12.7L7.4 20.7Q6 21.4 6 20.2Z" />
+          <path d="M5 4h5v16H5zM14 4h5v16h-5z" />
+        </svg>
+      </button>
+      <div class="words"><span class="speaker">User</span><span class="quote">Actually, I’d like to visit Beijing. Plan a four-day trip for me.</span></div>
+      <span class="clock">0:00 / 0:17</span>
+    </div>
+    <audio controls src={path} preload="metadata" aria-label="An interruption during a search in Hangzhou" />
+  </div>
+  <figcaption>The user interrupts about six seconds in. <button class="jump" type="button">Play from 0:04</button></figcaption>
+  <details>
+    <summary>English transcript</summary>
+    <p><b>LLaDA3.0-Live</b> Before you go, check Damai, Maoyan or ShowStart. Choose Hangzhou and December 25, then check…</p>
+    <p><b>User</b> Actually, I’d like to visit Beijing. Plan a four-day trip for me.</p>
+    <p><b>LLaDA3.0-Live</b> I’ll look into the itinerary and the budget separately. Where would you like to go? What’s your hotel budget?</p>
+  </details>
+</figure>
+<script>
+  const clip = document.querySelector<HTMLElement>('.exchange')!;
+  const audio = clip.querySelector('audio')!;
+  const play = clip.querySelector<HTMLButtonElement>('.play')!;
+  const lang = clip.querySelector<HTMLButtonElement>('.lang')!;
+  const quote = clip.querySelector<HTMLElement>('.quote')!;
+  const speaker = clip.querySelector<HTMLElement>('.speaker')!;
+  const clock = clip.querySelector<HTMLElement>('.clock')!;
+  const slider = clip.querySelector('input')!;
+  let chinese = false;
+  let started = false;
+  const captions: [number, string, string][] = [
+    [0, 'Before you go, check Damai, Maoyan or ShowStart.', '出门前可以在大麦、猫眼演出或秀动'],
+    [3.35, 'Choose Hangzhou and December 25, then check…', '筛一下杭州和十二月二十五日，再看……'],
+    [5.85, 'Actually, I’d like to visit Beijing. Plan a four-day trip for me.', '呃，我想去北京旅游。给我制定一个四天的旅游计划。'],
+    [11.32, 'I’ll look into the itinerary and the budget separately.', '我先把行程和预算分开查。'],
+    [13.78, 'Where would you like to go? What’s your hotel budget?', '您想逛哪些地方，住宿大概多少？']
+  ];
+  let lastCue = "";
+  function paint() {
+    const t = Math.min(17, audio.currentTime);
+    const position = started ? t : 5.85;
+    const cue = [...captions].reverse().find(c => position >= c[0])!;
+    const user = cue[0] === 5.85;
+    const words = cue[chinese?2:1];
+    if (lastCue !== words) {
+      quote.textContent = lastCue = words;
+      quote.lang = chinese ? 'zh' : 'en';
+      speaker.textContent = user ? (chinese?'用户':'User') : 'LLaDA3.0-Live';
+      speaker.style.color = user ? 'var(--user)' : 'var(--voice)';
+    }
+    const timestamp = '0:'+String(Math.floor(t)).padStart(2,'0')+' / 0:17';
+    if (clock.textContent !== timestamp) clock.textContent=timestamp;
+    slider.value=String(t);
+    slider.setAttribute('aria-valuetext',t.toFixed(1)+' seconds');
+    clip.style.setProperty('--played', (100*t/17)+'%');
+  }
+  function start() {
+    if (audio.ended || audio.currentTime >= 16.99) audio.currentTime = 0;
+    started = true;
+    audio.play().catch(() => {audio.hidden=false;});
+  }
+  lang.onclick=()=>{
+    chinese=!chinese;
+    lang.textContent=chinese?'English':'中文';
+    lang.lang=chinese?'en':'zh';
+    lang.setAttribute('aria-label',chinese?'Switch captions to English':'Switch captions to Chinese');
+    paint();
+  };
+  play.onclick=()=>audio.paused ? start() : audio.pause();
+  clip.querySelector<HTMLButtonElement>('.jump')!.onclick=()=>{audio.currentTime=4;start();};
+  slider.oninput=()=>{started=true; audio.currentTime=Number(slider.value);paint();};
+  let frame=0;
+  function step(){
+    paint();
+    if (!audio.paused) frame=requestAnimationFrame(step);
+  }
+  audio.onplay=()=>{
+    clip.classList.add('playing');
+    play.setAttribute('aria-label','Pause exchange');
+    cancelAnimationFrame(frame);
+    step();
+  };
+  audio.onpause=()=>{
+    cancelAnimationFrame(frame);paint();
+    clip.classList.remove('playing');
+    play.setAttribute('aria-label','Play exchange');
+  };
+  audio.onseeked=paint;
+  audio.onended=paint;
+  audio.hidden=true;
+  clip.querySelector<HTMLElement>('.controls')!.hidden=false;
+  // A user can move between demos without hearing two recordings at once.
+  const media = document.querySelectorAll<HTMLMediaElement>('.post audio, .post video');
+  media.forEach(m=>m.addEventListener('play',()=>media.forEach(other=>{if(other!==m) other.pause();})));
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.live-index a')];
+  const sections = links.map(a=>document.getElementById(a.hash.slice(1)));
+  function currentSection(){
+    let active=0;
+    sections.forEach((s,i)=>{ if (s && s.getBoundingClientRect().top<=145) active=i; });
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-3) active=links.length-1;
+    links.forEach((a,i)=> i===active ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
+  }
+  currentSection();
+  window.addEventListener('scroll',currentSection,{passive:true});
+  window.addEventListener('resize',currentSection);
+</script>
+
+<style>
+  .live-index { display:none; }
+  @media(min-width:1240px){
+    .live-index {display:block;float:left;width:12.2rem;margin-left:-13.8rem;position:sticky;top:calc(var(--header-height) + 2rem);margin-top:.15rem;}
+    .live-index nav {display:grid}
+    .live-index nav a {padding:.39rem 0 .39rem .9rem;color:var(--muted);text-decoration:none;font-size:.84rem;line-height:1.52;border-left:1px solid var(--line)}
+    .live-index nav a[aria-current],.live-index nav a:hover {color:var(--accent);border-color:var(--accent)}
+    .live-index nav a[aria-current] {font-weight:560}
+  }
+  .exchange {--voice:#3d49cb;--user:#007d76;--played:0%;margin-top:0!important;}
+  .sound {padding:1.15rem 1.7rem 1.25rem;background:linear-gradient(116deg,#f1f4ff 0%,#eff7f9 52%,#f3f4ff 100%);border-radius:14px;color:var(--ink)}
+  button {background:none;color:inherit;padding:0;cursor:pointer;border:0;}
+  .legend,.legend span,.controls,.play {display:flex;align-items:center}
+  .legend {gap:1.25rem;font-size:.85rem;font-weight:540;}
+  .legend span:before {content:"";width:8px;height:8px;border-radius:50%;margin-right:.48rem;background:var(--voice)}
+  .legend span+span:before {background:var(--user)}
+  .legend .lang {margin-left:auto;min-block-size:30px;min-width:48px;border-radius:16px;color:#3d495d;background:#ffffffa8;border:1px solid #dce4ed;font-size:.8rem;padding:0 .6rem;}
+  .legend .lang:hover {border-color:var(--accent)}
+  .wave {position:relative;height:clamp(110px,12vw,149px);margin:1.75rem 0 .5rem;}
+  .wave>svg {width:100%;height:100%;}
+  .mark,.cursor {position:absolute;top:4%;bottom:5%;left:34.41%;border-left:1px dashed #617982aa;}
+  .mark span {position:absolute;background:transparent;font:450 12px/1.1 var(--font-mono);color:#485963;left:0;top:-1.1rem;transform:translateX(-50%);}
+  .cursor {left:var(--played);border-left:1.5px solid #101931;pointer-events:none;}
+  .cursor::after {position:absolute;bottom:0;left:-3.5px;content:"";width:6px;height:6px;border-radius:100%;background:#101931}
+  .wave input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:crosshair;}
+  .wave:focus-within {outline:2px solid var(--accent);outline-offset:6px}
+  .controls {gap:1.1rem;min-height:82px;padding-top:.6rem;border-top:1px solid #24335721;}
+  .controls[hidden],audio[hidden],.playing .play path:first-child,.exchange:not(.playing) .play path:last-child {display:none}
+  .play {flex:0 0 48px;height:48px;justify-content:center;border-radius:100%;background:#2935a9;color:white;}
+  .play:hover {background:#192372}
+  .words {display:grid;gap:.17rem;font-size:1rem;font-weight:460;line-height:1.46;letter-spacing:-.01em;text-wrap:pretty;}
+  .speaker {font-size:.8rem;line-height:1.3;color:var(--user);font-weight:620}
+  .clock {margin-left:auto;white-space:nowrap;color:#46556e;font:400 .81rem var(--font-mono);}
+  .jump {text-decoration:underline;text-underline-offset:3px;min-block-size:auto;color:var(--ink);}
+  .jump:hover,summary:hover {color:var(--accent)}
+  .exchange details {margin-top:.37rem;font-size:var(--text-small);color:var(--muted);line-height:1.5}
+  summary {cursor:pointer;display:list-item;width:fit-content}
+  .exchange details p {margin:.6rem 0;}
+  .exchange details b {color:var(--ink);margin-right:.5em}
+  @media(max-width:590px){
+    .sound {padding:.8rem 1rem .9rem}
+    .legend {font-size:.78rem;gap:.68rem}
+    .legend span:before{margin-right:.28rem}
+    .controls {position:relative;min-height:116px;align-items:start;gap:.8rem;padding-top:1.05rem;}
+    .clock {position:absolute;top:1.06rem;right:0;font-size:.71rem}
+    .play {flex-basis:42px;height:42px;}
+    .words {font-size:.91rem;gap:.42rem}
+    .speaker{font-size:.75rem;}
+    .mark span{font-size:.66rem;}
+    .wave {margin:1.5rem 0 .3rem;}
+  }
+</style>

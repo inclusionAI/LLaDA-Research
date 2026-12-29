@@ -1,0 +1,78 @@
+---
+import { withBase } from '../../lib/site-config';
+// Figure 6. All bars use the same scale, in seconds.
+const data = [
+  {name:'LLaDA3.0-Live', times:[.73,.60,.99]},
+  {name:'GPT-Live', closed:true, times:[1.20,2.12,1.53]},
+  {name:'Qwen-Audio-3.1-Realtime', closed:true, times:[1.24,.41,1.40]},
+  {name:'MiniCPM-o 4.5', times:[2.58,2.54,3.02]},
+  {name:'Realtime-Venus-Audio', times:[2.58,2.11,2.87]},
+  {name:'AmphionLive 9B', times:[1,.99,1.22]},
+];
+const metrics = [
+  ['Turn-taking','From the end of a normal turn to the start of the reply. Full-Duplex-Bench v1.0.'],
+  ['Time to stop','From the start of an interruption until the assistant falls silent. Full-Duplex-Bench v1.5.'],
+  ['Next reply','From the end of an interruption to the start of the next reply. Full-Duplex-Bench v1.5.'],
+];
+---
+<figure class="timing">
+  <div class="metric" role="group" aria-label="Choose a latency measure for LLaDA3.0-Live" hidden>
+    {metrics.map(([label],i)=><button type="button" aria-pressed={i===1?'true':'false'} aria-controls={'latency-'+i}>
+      <span>{label}</span><b>{data[0].times[i].toFixed(2)} <small>s</small></b>
+    </button>)}
+  </div>
+  {metrics.map(([label,help],i)=>
+    <section id={'latency-'+i} aria-label={label}>
+      <p>{help}</p>
+      <ol>
+        {data.toSorted((a,b)=>a.times[i]-b.times[i]).map((d)=>
+          <li class:list={{live:d===data[0],closed:d.closed}}>
+            <span>{d.name}</span>
+            <div class="track" aria-hidden="true"><div style={{width:100*d.times[i]/3.2+'%'}}></div></div>
+            <span>{d.times[i].toFixed(2)} s</span>
+          </li>)}
+      </ol>
+    </section>)}
+  <figcaption>Mean latency in seconds. Shorter bars indicate a faster response. For hosted APIs, we subtracted the measured network round-trip time. <a href={withBase(import.meta.env.BASE_URL,'research/llada3-live/LLaDA_Live.pdf#page=17')} target="_blank" rel="noreferrer">Figure 6 in the report</a></figcaption>
+</figure>
+<script>
+  const fig = document.querySelector<HTMLElement>('.timing')!;
+  const chooser=fig.querySelector<HTMLElement>('.metric')!;
+  const buttons=chooser.querySelectorAll('button');
+  const plots=fig.querySelectorAll('section');
+  function show(i:number) {
+    plots.forEach((plot,j)=>{
+      plot.hidden=i!==j;
+      buttons[j].setAttribute('aria-pressed',String(i===j));
+    });
+  }
+  buttons.forEach((button,i)=>{button.onclick=()=>show(i)});
+  show(1);
+  chooser.hidden=false;
+</script>
+<style>
+  .metric {display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line)}
+  button {background:none;border:0;color:var(--muted);cursor:pointer;text-align:left;padding:.96rem .8rem .96rem 1rem;font-size:.9rem;line-height:1.35;}
+  button:hover {color:var(--accent)}
+  button[aria-pressed="true"] {color:var(--accent);box-shadow:inset 0 -2px currentColor;background:#f4f6ff}
+  button b {color:#008455;display:block;letter-spacing:-.04em;line-height:1.05;font-size:clamp(1.5rem,4vw,2.2rem);font-weight:520;font-variant-numeric:tabular-nums;margin-top:.28rem;}
+  button small {font-weight:450;font-size:.65em}
+  section p {margin:1rem 0;font-size:var(--text-small);color:var(--muted);line-height:1.45;min-height:2.9em}
+  ol {padding:0;margin:0;list-style:none;border-bottom:1px solid var(--line);padding-bottom:1rem;}
+  ol li {display:grid;align-items:center;grid-template-columns:12.2rem auto 3.7rem;gap:1rem;min-height:2.15rem;margin:0!important;font-size:.875rem;color:var(--ink-soft);}
+  .track {background:var(--surface);height:10px;}
+  .track div {background:#43a169;height:100%}
+  li>span:last-child {font:400 .85rem var(--font-mono);text-align:right;white-space:nowrap;}
+  li.closed .track div {background:#4c73b5}
+  li.live {background:#fff0ef; border-radius:4px}
+  li.live,li.live>span:last-child {color:#ad3038;font-weight:600;}
+  li.live .track div {background:#c94e50}
+  [hidden]{display:none}
+  @media(max-width:620px){
+    button {padding:.84rem .2rem .84rem .48rem;font-size:.8rem}
+    ol li {gap:0 .35rem;grid-template-columns:auto 4.5rem;font-size:.82rem;margin-bottom:.68rem!important;}
+    .track {grid-row:2;grid-column:1/-1;height:7px;}
+    li>span:last-child{font-size:.79rem;}
+    section p {min-height:4.35em}
+  }
+</style>

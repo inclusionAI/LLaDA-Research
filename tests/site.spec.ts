@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const recentPosts = ['/blog/ubtree/', '/blog/code-world-model-2/'];
+const recentPosts = ['/blog/llada3-live/', '/blog/ubtree/', '/blog/code-world-model-2/'];
 
 test('homepage lists dated research updates in descending order', async ({ page }) => {
   await page.goto('/');
@@ -20,7 +20,7 @@ test('homepage lists dated research updates in descending order', async ({ page 
   }
 });
 
-test('blog archive links to both research updates', async ({ page }) => {
+test('blog archive links to recent research updates', async ({ page }) => {
   for (const path of recentPosts) {
     await page.goto('/blog/');
     await page.locator(`main a[href="${path}"]`).first().click();
@@ -122,12 +122,14 @@ test('research index filters with the keyboard and restores both collections', a
   const publications = filters.getByRole('radio', { name: 'Publications', exact: true });
   const rows = page.getByRole('region', { name: 'Research index' }).getByRole('listitem');
   await expect(all).toBeChecked();
-  await expect(rows).toHaveCount(9);
-  await expect(rows.first()).toContainText('Code World Model 2.0');
-  await expect(rows.nth(1)).toContainText('UBTree');
+  await expect(rows).toHaveCount(10);
+  await expect(rows.first()).toContainText('LLaDA3.0-Live');
+  await expect(rows.first().getByRole('link', { name: 'Paper', exact: true })).toHaveAttribute('href', 'https://arxiv.org/abs/2612.44721');
+  await expect(rows.nth(1)).toContainText('Code World Model 2.0');
+  await expect(rows.nth(2)).toContainText('UBTree');
   const image = rows.filter({ hasText: 'LLaDA-Image' });
   await expect(image).toHaveCount(1);
-  await expect(rows.nth(2)).toContainText('LLaDA-Image');
+  await expect(rows.nth(3)).toContainText('LLaDA-Image');
   await expect(image.getByRole('link', { name: 'Model', exact: true })).toHaveAttribute('href', '/models/llada-image/');
   await expect(image.getByRole('link', { name: 'Paper', exact: true })).toHaveAttribute('href', '/papers/llada-image/');
   await expect(image.getByRole('link', { name: 'Code', exact: true })).toHaveAttribute('href', 'https://github.com/inclusionAI/LLaDA-Image');
@@ -143,7 +145,7 @@ test('research index filters with the keyboard and restores both collections', a
   await page.keyboard.press('ArrowRight');
   await expect(models).toBeFocused();
   await expect(models).toBeChecked();
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(10);
   await expect(ubtree.locator('[data-hf-compact]')).toHaveText(/\d/);
   await expect(image.locator('[data-hf-compact]')).toHaveText(/\d/);
   const values = await rows.locator('[data-view="Models"]').evaluateAll(links => links.map(link => Number(link.getAttribute('data-order'))));
@@ -161,8 +163,8 @@ test('research index filters with the keyboard and restores both collections', a
   await expect(models).toBeChecked();
   await page.keyboard.press('ArrowLeft');
   await expect(all).toBeChecked();
-  await expect(rows).toHaveCount(9);
-  await expect(rows.first()).toContainText('Code World Model 2.0');
+  await expect(rows).toHaveCount(10);
+  await expect(rows.first()).toContainText('LLaDA3.0-Live');
 });
 
 test('blog posts that link to weights also have a corresponding model release', async ({ page }) => {
@@ -170,6 +172,7 @@ test('blog posts that link to weights also have a corresponding model release', 
   const releases = page.locator('.content-card:has(a[href^="https://huggingface.co/"]) h2 a');
   const posts = await releases.evaluateAll(links => links.map(link => link.getAttribute('href')!));
   expect(posts).toContain('/blog/ubtree/');
+  expect(posts).toContain('/blog/llada3-live/');
   await page.goto('/');
   for (const post of posts) {
     const row = page.locator(`.index-rows li:has(a[href="${post}"])`);
@@ -177,9 +180,9 @@ test('blog posts that link to weights also have a corresponding model release', 
   }
 });
 
-test('the index opens matching HF weights for LLaDA-Image and UBTree', async ({ page }) => {
+test('the index opens matching HF weights for LLaDA3.0-Live, LLaDA-Image and UBTree', async ({ page }) => {
   await page.route(hfApi, route => route.abort());
-  for (const slug of ['llada-image', 'ubtree'] as const) {
+  for (const slug of ['llada3-live', 'llada-image', 'ubtree'] as const) {
     await page.goto('/');
     const row = page.locator(`[data-project="${slug}"]`);
     await row.getByRole('link', { name: 'Weights' }).click();
@@ -189,6 +192,19 @@ test('the index opens matching HF weights for LLaDA-Image and UBTree', async ({ 
     await expect(card.locator('[data-hf-count]')).toHaveCount(modelCheckpoints[slug].length);
     await expect(card.locator('[data-hf-total]')).toBeVisible();
   }
+});
+
+test('LLaDA3.0-Live links the paper, report and interactive demos', async ({ page }) => {
+  await page.goto('/blog/llada3-live/');
+  const links = page.locator('.resource-panel');
+  await expect(links.getByRole('link', { name: 'Paper', exact: true })).toHaveAttribute('href', 'https://arxiv.org/abs/2612.44721');
+  await expect(links.getByRole('link', { name: 'PDF', exact: true })).toHaveAttribute('href', /\/research\/llada3-live\/LLaDA_Live\.pdf$/);
+  await expect(links.getByRole('link', { name: 'Models', exact: true })).toHaveAttribute('href', 'https://huggingface.co/inclusionAI/LLaDA3.0-Live');
+  await expect(page.locator('#film-search video')).toBeVisible();
+  await page.getByRole('button', { name: 'Voice control', exact: true }).click();
+  await expect(page.locator('#film-voice video')).toBeVisible();
+  await page.getByRole('button', { name: 'Desktop agent', exact: true }).click();
+  await expect(page.locator('#film-desktop video')).toBeVisible();
 });
 
 test('post comparisons expose the demo and both decoding modes', async ({ page }) => {
@@ -557,6 +573,7 @@ test('model archive lists releases with InclusionAI participation', async ({ pag
 
   const cards = page.locator('[data-filter-card]');
   const expectedTitles = [
+    'LLaDA3.0-Live',
     'Code World Model 2.0 (Invoker-Render 1.0)',
     'UBTree',
     'LLaDA2.0',
@@ -572,7 +589,7 @@ test('model archive lists releases with InclusionAI participation', async ({ pag
   expect(titles.toSorted()).toEqual(expectedTitles.toSorted());
 });
 
-const modelCheckpoints = {
+const checkpointsWithSavedTotals = {
   'code-world-model-2': ['inclusionAI/invoker-render-1.0'],
   ubtree: [
     'inclusionAI/Qwen3.8-27B-UBTree',
@@ -607,6 +624,11 @@ const modelCheckpoints = {
   ],
 };
 
+const modelCheckpoints = {
+  ...checkpointsWithSavedTotals,
+  'llada3-live': ['inclusionAI/LLaDA3.0-Live'],
+};
+
 const hfApi = 'https://huggingface.co/api/models**';
 
 test('live download ranking is shared by the research index and model shortcuts', async ({ page, isMobile }) => {
@@ -638,7 +660,7 @@ test('model releases retain all-time totals and linked checkpoint counts when Hu
   await page.route(hfApi, route => route.abort());
   await page.goto('/models/');
 
-  for (const [slug, ids] of Object.entries(modelCheckpoints)) {
+  for (const [slug, ids] of Object.entries(checkpointsWithSavedTotals)) {
     const panel = page.locator(`.content-card:has(h2 a[href="/models/${slug}/"]) details.hf-downloads`);
     const total = panel.locator('[data-hf-total]');
     await expect(panel.locator('summary')).toContainText('Total HF downloads');

@@ -1,0 +1,134 @@
+---
+import { withBase } from '../../lib/site-config';
+const asset = (file:string)=>withBase(import.meta.env.BASE_URL, 'research/llada3-live/'+file);
+type Demo = { key:string; label:string; description:string; chapters:[number,string][] };
+const voiceSettingsStart = 120.633;
+const moments = [
+  { id:'correct-the-form', film:2, time:90 },
+  { id:'five-greetings', film:1, time:3 },
+  { id:'voice-settings', film:1, time:voiceSettingsStart },
+  { id:'retry-the-search', film:0, time:86 }
+];
+const demos:Demo[]=[
+  {key:'search',label:'Task delegation',
+   description:'The search for a concert in Hangzhou turns into a four-day trip to Beijing. Watch the task status on the right when the first attempt hits a rate limit.',
+   chapters:[[3.067,'Find an event'],[32.467,'Check availability'],[68.6,'Change cities'],[118.7,'Ask for directions']]},
+  {key:'voice',label:'Voice control',
+   description:'The same greeting travels from Changsha to Qingdao, then through Southern Min, Sichuanese, and Cantonese. Listen to how the assistant’s tone shifts as the user shares good news and then worries about the work ahead. The final section covers pace, pitch, and volume.',
+   chapters:[[3,'Five greetings'],[36.367,'Emotional responses'],[voiceSettingsStart,'Pace, pitch, and volume']]},
+  {key:'desktop',label:'Desktop agent',
+   description:'Agent-Venus edits a staffing spreadsheet and fills in a form. At 1:34 it puts a number in the wrong field. Watch the user correct it by voice. The later scenes use sample medical records.',
+   chapters:[[3.2,'Edit a spreadsheet'],[46.7,'Fill in a form'],[93.7,'Correct a field'],[104.967,'Book a visit'],[189.8,'Reschedule']]}
+];
+const stamp=(s:number)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+---
+<figure class="live-films">
+  {moments.map(m=><span id={m.id} data-film={m.film} data-start={m.time} class="moment"></span>)}
+  <div class="choices" role="group" aria-label="Choose a demonstration" hidden>
+    {demos.map(({label,key},i)=><button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'film-'+key}>{label}</button>)}
+  </div>
+  {demos.map(({key,label,description,chapters})=>(
+    <div id={'film-'+key} class="film">
+      <div class="stage">
+      <video preload="none" controls playsinline width="1920" height="1080" poster={asset(key+'.webp')} src={asset(key+'.mp4')} aria-label={label+' with Chinese and English subtitles'} aria-describedby={'caption-'+key}>
+        <a href={asset(key+'.mp4')}>Watch the {label} recording</a>
+      </video>
+      <button type="button" class="launch" hidden aria-label={'Play '+label}>
+        <svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M9 5L27 16 9 27Z" fill="currentColor"/></svg>
+        <span>{{search:'2:28',voice:'2:38',desktop:'4:32'}[key]}</span>
+      </button>
+      </div>
+      <div class="chapters" role="group" aria-label={label+' chapters'} hidden>
+        {chapters.map(([time,text])=><button type="button" data-time={time}><span>{stamp(time)}</span>{text}</button>)}
+      </div>
+      <p class="caption" id={'caption-'+key}>{description}</p>
+      <p class="error" role="status" hidden>Video unavailable. <a href={asset(key+'.mp4')}>Open the recording</a></p>
+    </div>
+  ))}
+</figure>
+<script>
+  const films=document.querySelector<HTMLElement>('.live-films')!;
+  const choices=films.querySelector<HTMLElement>('.choices')!;
+  const buttons=[...choices.querySelectorAll('button')];
+  const panels=[...films.querySelectorAll<HTMLElement>('.film')];
+  function selectFilm(index:number) {
+    panels.forEach((panel,i)=>{
+      const selected=i===index;
+      if(!selected) panel.querySelector('video')!.pause();
+      panel.hidden=!selected;
+      buttons[i].setAttribute('aria-pressed',String(selected));
+    });
+  }
+  panels.forEach((panel,i)=>{
+    const video=panel.querySelector('video')!;
+    buttons[i].onclick=()=>selectFilm(i);
+    const launch=panel.querySelector<HTMLButtonElement>('.launch')!;
+    video.controls=false;
+    launch.hidden=false;
+    launch.onclick=()=>{video.play().catch(()=>{video.controls=true;launch.hidden=true;});};
+    video.onplay=()=>{launch.hidden=true;video.controls=true;};
+    video.onended=()=>{launch.hidden=false;video.controls=false;};
+    const group=panel.querySelector<HTMLElement>('.chapters')!;
+    const chapters=[...group.querySelectorAll('button')];
+    group.hidden=false;
+    chapters.forEach(ch=>{
+      ch.onclick=()=>{
+        video.currentTime=Number(ch.dataset.time);
+        video.play().catch(()=>{if(video.error) panel.querySelector<HTMLElement>('.error')!.hidden=false;});
+      };
+    });
+    video.ontimeupdate=()=>{
+      const current=chapters.filter(ch=>Number(ch.dataset.time)<=video.currentTime+.02).pop();
+      chapters.forEach(ch=>ch===current?ch.setAttribute('aria-current','time'):ch.removeAttribute('aria-current'));
+    };
+    video.onerror=()=>{panel.querySelector<HTMLElement>('.error')!.hidden=false;};
+  });
+  choices.hidden=false;
+  selectFilm(0);
+  for (const moment of films.querySelectorAll<HTMLElement>('.moment')) {
+    const i=Number(moment.dataset.film);
+    if (location.hash==='#'+moment.id) selectFilm(i);
+    const trigger=document.querySelector<HTMLAnchorElement>('a[href="#'+moment.id+'"]');
+    trigger?.addEventListener('click',event=>{
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      selectFilm(i);
+      const video=panels[i].querySelector('video')!;
+      films.scrollIntoView({block:'center'});
+      video.currentTime=Number(moment.dataset.start);
+      video.play().catch(()=>{video.controls=true;});
+    });
+  }
+</script>
+<style>
+  .choices,.chapters {display:flex;flex-wrap:wrap;align-items:center}
+  .choices {column-gap:1.9rem;margin-bottom:1rem;border-bottom:1px solid var(--line)}
+  button {min-height:44px;font-size:.97rem;padding:0 0 5px;border:0;background:none;color:var(--muted);cursor:pointer;font-weight:510;}
+  button:hover,button[aria-pressed=true],button[aria-current] {color:var(--accent)}
+  .choices button {position:relative}
+  .choices button[aria-pressed=true]::after {content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--accent);}
+  .moment {position:absolute;}
+  .stage {position:relative;}
+  .stage .launch {position:absolute;inset:0;width:100%;height:100%;display:grid;place-content:center;padding:0;}
+  .launch svg {box-sizing:content-box;padding:15px;background:rgb(255 255 255 / 96%);color:#111f38;border-radius:50%;box-shadow:0 2px 12px #0004;}
+  .launch:is(:hover,:focus-visible) svg {background:#e7ebff;color:var(--accent);}
+  .launch span {position:absolute;bottom:12px;right:12px;font:500 .78rem var(--font-mono);padding:3px 7px;border-radius:5px;background:#0009;color:white;}
+  .stage .launch[hidden] {display:none;}
+  video {display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#07162c;}
+  .chapters {gap:0 1.2rem;margin-top:.6rem}
+  .chapters button {display:flex;align-items:center;gap:.4rem;font-size:.84rem;color:var(--ink-soft);padding:0;font-weight:470;min-block-size:34px;min-height:34px;}
+  .chapters button span {font:500 .79rem var(--font-mono);color:var(--accent)}
+  .chapters button:is(:hover,[aria-current]) {text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+  .caption,.error {margin:.45rem 0 0;color:var(--muted);font-size:var(--text-small);line-height:1.6;}
+  [hidden] {display:none}
+  @media(max-width:620px){
+    .launch svg {padding:8px;width:20px;height:20px;}
+    .launch span {right:6px;bottom:6px;font-size:.65rem}
+    .choices {gap:.6rem;justify-content:space-between;}
+    .choices button {font-size:clamp(.73rem,3.45vw,.93rem)}
+    .chapters {gap:0 .9rem;}
+    .chapters button {font-size:.78rem;}
+    .chapters button span {font-size:.75rem;}
+  }
+  @media(max-width:365px){.choices {gap:.38rem;}.choices button {font-size:.69rem;}}
+</style>

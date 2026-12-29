@@ -1,0 +1,22 @@
+---
+title: "LLaDA3.0-Live"
+date: 2026-12-28
+summary: "A full-duplex speech model for Chinese and English that listens while it speaks and can pass voice instructions to a background agent."
+tags: ["speech", "full duplex", "speculative decoding"]
+draft: false
+participants: ["InclusionAI"]
+family: "LLaDA 3.0"
+modality: "Speech to speech"
+status: "released"
+checkpoints:
+  - "inclusionAI/LLaDA3.0-Live"
+links:
+  paper: "https://arxiv.org/abs/2612.44721"
+  code: "https://github.com/inclusionAI/LLaDA3.0-Live"
+  model: "https://huggingface.co/inclusionAI/LLaDA3.0-Live"
+  modelscope: "https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live"
+---
+
+The Thinker processes incoming speech every 400 milliseconds and decides when to listen, speak, or hand off a task. The Talker streams the reply as 24 kHz audio. You can interrupt an answer or change a search while it runs.
+
+Download the Thinker, Talker, and router from the same checkpoint revision. Try the [one-GPU voice demo](https://github.com/inclusionAI/LLaDA3.0-Live/tree/main/hf#talk-on-one-gpu) or follow the [SGLang guide](https://github.com/inclusionAI/LLaDA3.0-Live/blob/main/sglang/docs/cookbook/llada_live.md) for concurrent calls.
