@@ -78,9 +78,9 @@ The switch from Hangzhou to Beijing tests two skills. Can the assistant tell whe
 
 **Conversational dynamics.** On this part of the Artificial Analysis Intelligence Index (AA Index), LLaDA3.0-Live scored **94.3 out of 100**, the highest average among the open-source models we compared. It scored 92 for handling pauses, 97 for taking turns, 91 for handling interruptions, and 97 for recognizing brief acknowledgments such as “mm-hmm.”
 
-**Task delegation.** On Full-Duplex-Bench v3 (FDB v3), a request passes only if the system picks exactly the right tools and supplies the correct arguments for every call. LLaDA3.0-Live achieved **53.0% Pass@1** with each of three backends (Qwen3.5-9B, DeepSeek4.1-Flash, and Ling3.2-Flash). That put it one percentage point ahead of AmphionLive 9B.
+**Task delegation.** On Full-Duplex-Bench v3 (FDB v3), a request passes only if the system picks exactly the right tools and supplies the correct arguments for every call. LLaDA3.0-Live achieved **53.0% Pass@1** with DeepSeek4.1-Flash or Ling3.3-Flash and **49.0%** with Qwen3.5-9B. The best score led the open-source systems in our comparison, one percentage point ahead of AmphionLive 9B (52.0%).
 
-Across the three backends, tool selection F1 ranged from 92.6% to 93.8%, while argument accuracy ranged from 59.0% to 60.5%. A system can pick the right booking tool and still get the date wrong.
+Across the three backends, LLaDA3.0-Live scored 89.3% to 93.8% on tool selection F1, above GPT-Realtime’s 87.6%. Argument accuracy ranged from 55.8% to 60.5%. Even with Ling3.3-Flash, our strongest backend on this measure, we trailed GPT-Realtime by 7.5 percentage points (60.5% vs. 68.0%). GPT-Realtime also led by 7.0 points on Pass@1 (60.0% vs. 53.0%). A system can pick the right booking tool and still get the date wrong.
 
 ### Measuring an interruption
 
